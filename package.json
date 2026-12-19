@@ -1,0 +1,34 @@
+{
+	"name": "talla-clara",
+	"private": true,
+	"packageManager": "pnpm@12.30.1",
+	"scripts": {
+		"dev": "pnpm db:up && pnpm db:migrate && turbo run dev --ui=tui",
+		"build": "turbo run build",
+		"lint": "biome lint .",
+		"format": "biome format --write .",
+		"check": "biome check .",
+		"fix": "biome check --write .",
+		"db:up": "podman compose up -d --wait --wait-timeout 45 db",
+		"db:down": "podman compose down",
+		"db:generate": "pnpm --filter @talla-clara/api db:generate",
+		"db:migrate": "pnpm --filter @talla-clara/api db:migrate",
+		"db:studio": "pnpm --filter @talla-clara/api db:studio",
+		"test": "vitest run",
+		"test:e2e": "pnpm db:up && pnpm --filter web build && playwright test",
+		"typecheck": "turbo run typecheck && tsc -p tsconfig.json",
+		"prepare": "simple-git-hooks"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.11",
+		"@playwright/test": "1.66.1",
+		"@types/node": "^22",
+		"simple-git-hooks": "2.14.0",
+		"turbo": "2.11.17",
+		"typescript": "catalog:",
+		"vitest": "5.1.2"
+	},
+	"simple-git-hooks": {
+		"pre-commit": "pnpm exec biome check --staged && pnpm test"
+	}
+}

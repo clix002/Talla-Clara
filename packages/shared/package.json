@@ -1,0 +1,17 @@
+{
+	"name": "@talla-clara/shared",
+	"private": true,
+	"type": "module",
+	"exports": {
+		"./schemas/counter": "./src/schemas/counter.ts"
+	},
+	"scripts": {
+		"typecheck": "tsc --noEmit"
+	},
+	"dependencies": {
+		"zod": "catalog:"
+	},
+	"devDependencies": {
+		"typescript": "catalog:"
+	}
+}
