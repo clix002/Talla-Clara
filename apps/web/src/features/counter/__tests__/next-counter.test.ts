@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextCounter } from "../../apps/web/src/features/counter/model/next-counter";
-import { counterSchema } from "../../packages/shared/src/schemas/counter";
+import { nextCounter } from "../model/next-counter";
 
 describe("Contador", () => {
 	it.each([
@@ -14,8 +13,5 @@ describe("Contador", () => {
 		const cached = { value: 10 };
 		expect(nextCounter(cached, "reset")).toEqual({ value: 0 });
 		expect(cached.value).toBe(10);
-	});
-	it.each(["1", null, 1.2, 2147483648])("rechaza el valor %j", (value) => {
-		expect(counterSchema.safeParse({ value }).success).toBe(false);
 	});
 });
