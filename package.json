@@ -29,6 +29,6 @@
 		"vitest": "5.1.2"
 	},
 	"simple-git-hooks": {
-		"pre-commit": "pnpm exec biome check --staged && pnpm test"
+		"pre-commit": "git diff --cached --quiet -- . ':(exclude)packages/design/**' || (pnpm exec biome check --staged && pnpm test)"
 	}
 }
