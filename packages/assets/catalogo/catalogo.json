@@ -1,0 +1,146 @@
+[
+	{
+		"id": "05-upper",
+		"name": "Polo gris jaspeado",
+		"slot": "upper",
+		"image": "05-upper.webp",
+		"model": "man-in-t-shirt",
+		"collection": "hombre"
+	},
+	{
+		"id": "05-lower",
+		"name": "Jean recto azul oscuro",
+		"slot": "lower",
+		"image": "05-lower.webp",
+		"model": "man-in-t-shirt",
+		"collection": "hombre"
+	},
+	{
+		"id": "05-footwear",
+		"name": "Zapatillas de gamuza marrón",
+		"slot": "footwear",
+		"image": "05-footwear.webp",
+		"model": "man-in-t-shirt",
+		"collection": "hombre"
+	},
+	{
+		"id": "06-upper",
+		"name": "Polo azul lavado",
+		"slot": "upper",
+		"image": "06-upper.webp",
+		"model": "teen-character",
+		"collection": "hombre"
+	},
+	{
+		"id": "06-lower",
+		"name": "Bermuda cargo piedra",
+		"slot": "lower",
+		"image": "06-lower.webp",
+		"model": "teen-character",
+		"collection": "hombre"
+	},
+	{
+		"id": "06-footwear",
+		"name": "Zapatillas blancas y naranjas",
+		"slot": "footwear",
+		"image": "06-footwear.webp",
+		"model": "teen-character",
+		"collection": "hombre"
+	},
+	{
+		"id": "07-upper",
+		"name": "Saco gris con blusa",
+		"slot": "upper",
+		"image": "07-upper.webp",
+		"model": "business-woman",
+		"collection": "mujer"
+	},
+	{
+		"id": "07-lower",
+		"name": "Pantalón de vestir gris",
+		"slot": "lower",
+		"image": "07-lower.webp",
+		"model": "business-woman",
+		"collection": "mujer"
+	},
+	{
+		"id": "07-footwear",
+		"name": "Botines negros",
+		"slot": "footwear",
+		"image": "07-footwear.webp",
+		"model": "business-woman",
+		"collection": "mujer"
+	},
+	{
+		"id": "08-upper",
+		"name": "Saco azul con chaleco y corbata",
+		"slot": "upper",
+		"image": "08-upper.webp",
+		"model": "businessman",
+		"collection": "hombre"
+	},
+	{
+		"id": "08-lower",
+		"name": "Pantalón azul de rayas",
+		"slot": "lower",
+		"image": "08-lower.webp",
+		"model": "businessman",
+		"collection": "hombre"
+	},
+	{
+		"id": "08-footwear",
+		"name": "Zapatos de cuero coñac",
+		"slot": "footwear",
+		"image": "08-footwear.webp",
+		"model": "businessman",
+		"collection": "hombre"
+	},
+	{
+		"id": "09-upper",
+		"name": "Casaca bomber oliva",
+		"slot": "upper",
+		"image": "09-upper.webp",
+		"model": "man",
+		"collection": "hombre"
+	},
+	{
+		"id": "09-lower",
+		"name": "Jean azul oscuro",
+		"slot": "lower",
+		"image": "09-lower.webp",
+		"model": "man",
+		"collection": "hombre"
+	},
+	{
+		"id": "09-footwear",
+		"name": "Zapatillas de suela oliva",
+		"slot": "footwear",
+		"image": "09-footwear.webp",
+		"model": "man",
+		"collection": "hombre"
+	},
+	{
+		"id": "10-upper",
+		"name": "Blazer teja",
+		"slot": "upper",
+		"image": "10-upper.webp",
+		"model": "woman",
+		"collection": "mujer"
+	},
+	{
+		"id": "10-lower",
+		"name": "Pantalón ancho azul marino",
+		"slot": "lower",
+		"image": "10-lower.webp",
+		"model": "woman",
+		"collection": "mujer"
+	},
+	{
+		"id": "10-footwear",
+		"name": "Zapatillas urbanas blancas",
+		"slot": "footwear",
+		"image": "10-footwear.webp",
+		"model": "woman",
+		"collection": "mujer"
+	}
+]
