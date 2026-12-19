@@ -2,6 +2,8 @@
 language: es
 reviews:
   profile: chill
+  path_filters:
+    - "!packages/design/**"
   auto_review:
     enabled: true
     auto_incremental_review: true

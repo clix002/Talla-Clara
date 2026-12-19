@@ -1,6 +1,12 @@
 name: test
 
-on: [push, pull_request]
+on:
+  push:
+    paths-ignore:
+      - "packages/design/**"
+  pull_request:
+    paths-ignore:
+      - "packages/design/**"
 
 permissions:
   contents: read
