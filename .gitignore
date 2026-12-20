@@ -8,6 +8,7 @@ dist-ssr/
 *.tsbuildinfo
 
 # Configuración local
+/.agents/skills/
 *.local
 .env
 .env.*

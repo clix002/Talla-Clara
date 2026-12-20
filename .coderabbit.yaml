@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: es
+reviews:
+  profile: chill
+  path_filters:
+    - "!packages/design/**"
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+    drafts: false
+    base_branches:
+      - "^main$"
+  path_instructions:
+    - path: "apps/api/src/**/*.ts"
+      instructions: |
+        Comprueba que los cambios de rutas Hono mantengan el contrato OpenAPI y
+        los tipos RPC. Revisa la atomicidad de las escrituras en PostgreSQL y
+        que las respuestas de error no expongan información interna.
+    - path: "apps/web/src/**/*.{ts,tsx}"
+      instructions: |
+        Revisa las claves de TanStack Query, la cancelación de consultas y la
+        reversión de cambios optimistas. Señala regresiones de accesibilidad.
+    - path: "packages/shared/src/**/*.ts"
+      instructions: |
+        Comprueba la compatibilidad de los esquemas Zod con los consumidores
+        de la API y la web. Señala cambios de contrato sin pruebas.
