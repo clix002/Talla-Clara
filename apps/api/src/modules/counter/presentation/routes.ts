@@ -1,6 +1,9 @@
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import { counterSchema } from "@talla-clara/shared/schemas/counter";
-import { changeCounter, readCounter } from "../infrastructure/repository.js";
+import {
+	changeCounter,
+	readCounter,
+} from "@/modules/counter/infrastructure/repository";
 
 const responses = {
 	500: {

@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { productImageUrl } from "../presentation/image-url.js";
+import { productImageUrl } from "@/modules/products/presentation/image-url";
 
 afterEach(() => {
 	vi.unstubAllEnvs();

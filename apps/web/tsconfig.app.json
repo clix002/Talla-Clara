@@ -24,5 +24,6 @@
 		"erasableSyntaxOnly": true,
 		"noFallthroughCasesInSwitch": true
 	},
+	"references": [{ "path": "../api/tsconfig.rpc.json" }],
 	"include": ["src"]
 }

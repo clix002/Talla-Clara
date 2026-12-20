@@ -2,9 +2,13 @@ import { counterSchema } from "@talla-clara/shared/schemas/counter";
 import { testClient } from "hono/testing";
 import { expect, it, vi } from "vitest";
 import { z } from "zod";
-import { app } from "../../../app.js";
+import { app } from "@/app";
 
-vi.mock("../infrastructure/repository.js", () => ({
+vi.mock("@/modules/products/infrastructure/repository", () => ({
+	listProducts: vi.fn(),
+}));
+
+vi.mock("@/modules/counter/infrastructure/repository", () => ({
 	readCounter: async () => ({ value: 10 }),
 	changeCounter: async (delta: number) => ({
 		value: delta === 0 ? 0 : 10 + delta,

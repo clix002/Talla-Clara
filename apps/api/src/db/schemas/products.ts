@@ -1,7 +1,7 @@
 import { pgTable, text, unique } from "drizzle-orm/pg-core";
-import { categories } from "./categories.js";
-import { slot } from "./enum.js";
-import { models } from "./models.js";
+import { categories } from "@/db/schemas/categories";
+import { slot } from "@/db/schemas/enum";
+import { models } from "@/db/schemas/models";
 
 export const products = pgTable(
 	"products",
