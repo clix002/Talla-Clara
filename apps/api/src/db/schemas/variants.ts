@@ -7,9 +7,9 @@ import {
 	text,
 	unique,
 } from "drizzle-orm/pg-core";
-import { colors } from "./colors.js";
-import { products } from "./products.js";
-import { sizes } from "./sizes.js";
+import { colors } from "@/db/schemas/colors";
+import { products } from "@/db/schemas/products";
+import { sizes } from "@/db/schemas/sizes";
 
 export const variants = pgTable(
 	"variants",

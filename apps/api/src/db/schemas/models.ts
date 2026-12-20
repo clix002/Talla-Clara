@@ -1,5 +1,5 @@
 import { pgTable, text } from "drizzle-orm/pg-core";
-import { collection } from "./enum.js";
+import { collection } from "@/db/schemas/enum";
 
 export const models = pgTable("models", {
 	id: text("id").primaryKey(),

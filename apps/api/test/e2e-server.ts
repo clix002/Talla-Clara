@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { serve } from "@hono/node-server";
 import { serveStatic } from "@hono/node-server/serve-static";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Client, escapeIdentifier } from "pg";
-import { databaseConfig } from "../src/db/config.js";
+import { databaseConfig } from "@/db/config";
 
 // Drizzle qualifies enums and foreign keys with "public". Isolate the entire database.
 const database = `e2e_${randomUUID().replaceAll("-", "")}`;
@@ -14,7 +15,7 @@ try {
 	await admin.query(`CREATE DATABASE ${identifier} TEMPLATE template0`);
 	try {
 		process.env.POSTGRES_DB = database;
-		const { db } = await import("../src/db/index.js");
+		const { db } = await import("@/db/index");
 		try {
 			const result = await db.$client.query(
 				"SELECT current_database() AS name",
@@ -22,7 +23,11 @@ try {
 			if (result.rows[0]?.name !== database)
 				throw new Error("No se pudo aislar la base de pruebas");
 			await migrate(db, { migrationsFolder: "./drizzle" });
-			const { app } = await import("../src/app.js");
+			await db.$client.query(
+				await readFile(new URL("./products.sql", import.meta.url), "utf8"),
+			);
+			process.env.UPLOADTHING_APP_ID = "catalog-test";
+			const { app } = await import("@/app");
 			app.use("/*", serveStatic({ root: "../web/dist" }));
 			const server = serve({
 				fetch: app.fetch,

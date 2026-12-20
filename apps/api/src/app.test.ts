@@ -1,10 +1,14 @@
 import { HTTPException } from "hono/http-exception";
 import { testClient } from "hono/testing";
 import { expect, it, vi } from "vitest";
-import { app } from "./app.js";
-import { readCounter } from "./modules/counter/infrastructure/repository.js";
+import { app } from "@/app";
+import { readCounter } from "@/modules/counter/infrastructure/repository";
 
-vi.mock("./modules/counter/infrastructure/repository.js", () => ({
+vi.mock("@/modules/products/infrastructure/repository", () => ({
+	listProducts: vi.fn(),
+}));
+
+vi.mock("@/modules/counter/infrastructure/repository", () => ({
 	readCounter: vi.fn(),
 	changeCounter: vi.fn(),
 }));

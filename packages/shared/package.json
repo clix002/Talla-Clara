@@ -3,12 +3,15 @@
 	"private": true,
 	"type": "module",
 	"exports": {
-		"./schemas/counter": "./src/schemas/counter.ts"
+		"./schemas/products": "./src/schemas/products.ts",
+		"./schemas/counter": "./src/schemas/counter.ts",
+		"./schemas/pagination": "./src/schemas/pagination.ts"
 	},
 	"scripts": {
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
+		"es-toolkit": "1.54.0",
 		"zod": "catalog:"
 	},
 	"devDependencies": {

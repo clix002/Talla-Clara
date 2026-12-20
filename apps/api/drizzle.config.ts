@@ -1,5 +1,5 @@
 import { defineConfig } from "drizzle-kit";
-import { databaseConfig } from "./src/db/config.js";
+import { databaseConfig } from "@/db/config";
 
 process.loadEnvFile("../../.env");
 export default defineConfig({

@@ -1,0 +1,908 @@
+{
+	"type": "diff",
+	"version": "10",
+	"dialect": "postgres",
+	"id": "cd770a68-508a-438e-baf2-6f8206535547",
+	"prevIds": ["d2de259f-8540-4d05-8587-f5cf2719cd14"],
+	"footprints": [
+		{
+			"statementType": "create_enum",
+			"statementTarget": ["enum", "public", "collection"],
+			"writes": [
+				"s|enum|public.collection",
+				"n|enum|public.collection",
+				"e|enum|public.collection",
+				"n|type|public.collection"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_enum",
+			"statementTarget": ["enum", "public", "slot"],
+			"writes": [
+				"s|enum|public.slot",
+				"n|enum|public.slot",
+				"e|enum|public.slot",
+				"n|type|public.slot"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "categories"],
+			"writes": [
+				"s|tbl|public.categories",
+				"n|tbl|public.categories",
+				"e|tbl|public.categories",
+				"n|rel|public.categories",
+				"n|type|public.categories",
+				"n|rel|public.categories_pkey"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "colors"],
+			"writes": [
+				"s|tbl|public.colors",
+				"n|tbl|public.colors",
+				"e|tbl|public.colors",
+				"n|rel|public.colors",
+				"n|type|public.colors",
+				"n|rel|public.colors_pkey"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "models"],
+			"writes": [
+				"s|tbl|public.models",
+				"n|tbl|public.models",
+				"e|tbl|public.models",
+				"n|rel|public.models",
+				"n|type|public.models",
+				"n|rel|public.models_pkey"
+			],
+			"reads": ["n|sch|public", "n|enum|public.collection"]
+		},
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "products"],
+			"writes": [
+				"s|tbl|public.products",
+				"n|tbl|public.products",
+				"e|tbl|public.products",
+				"n|rel|public.products",
+				"n|type|public.products",
+				"n|rel|public.products_pkey",
+				"n|rel|public.products_model_slot"
+			],
+			"reads": ["n|sch|public", "n|enum|public.slot"]
+		},
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "sizes"],
+			"writes": [
+				"s|tbl|public.sizes",
+				"n|tbl|public.sizes",
+				"e|tbl|public.sizes",
+				"n|rel|public.sizes",
+				"n|type|public.sizes",
+				"n|rel|public.sizes_pkey",
+				"n|rel|public.sizes_system_label"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "variants"],
+			"writes": [
+				"s|tbl|public.variants",
+				"n|tbl|public.variants",
+				"e|tbl|public.variants",
+				"n|rel|public.variants",
+				"n|type|public.variants",
+				"n|rel|public.variants_pkey",
+				"n|rel|public.variants_product_color_size"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "products"],
+			"writes": [
+				"s|fk|public.products.products_category_id_categories_id_fk",
+				"n|fk|public.products.products_category_id_categories_id_fk",
+				"e|fk|public.products.products_category_id_categories_id_fk",
+				"n|con|public.products.products_category_id_categories_id_fk"
+			],
+			"reads": [
+				"n|tbl|public.products",
+				"n|sch|public",
+				"n|tbl|public.categories",
+				"n|sch|public",
+				"n|col|public.products.category_id",
+				"n|col|public.categories.id",
+				"e|uniqueness|public.categories.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "products"],
+			"writes": [
+				"s|fk|public.products.products_model_id_models_id_fk",
+				"n|fk|public.products.products_model_id_models_id_fk",
+				"e|fk|public.products.products_model_id_models_id_fk",
+				"n|con|public.products.products_model_id_models_id_fk"
+			],
+			"reads": [
+				"n|tbl|public.products",
+				"n|sch|public",
+				"n|tbl|public.models",
+				"n|sch|public",
+				"n|col|public.products.model_id",
+				"n|col|public.models.id",
+				"e|uniqueness|public.models.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "variants"],
+			"writes": [
+				"s|fk|public.variants.variants_product_id_products_id_fk",
+				"n|fk|public.variants.variants_product_id_products_id_fk",
+				"e|fk|public.variants.variants_product_id_products_id_fk",
+				"n|con|public.variants.variants_product_id_products_id_fk"
+			],
+			"reads": [
+				"n|tbl|public.variants",
+				"n|sch|public",
+				"n|tbl|public.products",
+				"n|sch|public",
+				"n|col|public.variants.product_id",
+				"n|col|public.products.id",
+				"e|uniqueness|public.products.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "variants"],
+			"writes": [
+				"s|fk|public.variants.variants_color_id_colors_id_fk",
+				"n|fk|public.variants.variants_color_id_colors_id_fk",
+				"e|fk|public.variants.variants_color_id_colors_id_fk",
+				"n|con|public.variants.variants_color_id_colors_id_fk"
+			],
+			"reads": [
+				"n|tbl|public.variants",
+				"n|sch|public",
+				"n|tbl|public.colors",
+				"n|sch|public",
+				"n|col|public.variants.color_id",
+				"n|col|public.colors.id",
+				"e|uniqueness|public.colors.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "variants"],
+			"writes": [
+				"s|fk|public.variants.variants_size_id_sizes_id_fk",
+				"n|fk|public.variants.variants_size_id_sizes_id_fk",
+				"e|fk|public.variants.variants_size_id_sizes_id_fk",
+				"n|con|public.variants.variants_size_id_sizes_id_fk"
+			],
+			"reads": [
+				"n|tbl|public.variants",
+				"n|sch|public",
+				"n|tbl|public.sizes",
+				"n|sch|public",
+				"n|col|public.variants.size_id",
+				"n|col|public.sizes.id",
+				"e|uniqueness|public.sizes.id"
+			]
+		}
+	],
+	"deltas": [
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"name": "categories",
+				"isRlsEnabled": false,
+				"entityType": "tables"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"name": "colors",
+				"isRlsEnabled": false,
+				"entityType": "tables"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"name": "models",
+				"isRlsEnabled": false,
+				"entityType": "tables"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"name": "products",
+				"isRlsEnabled": false,
+				"entityType": "tables"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"name": "sizes",
+				"isRlsEnabled": false,
+				"entityType": "tables"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"name": "variants",
+				"isRlsEnabled": false,
+				"entityType": "tables"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"name": "collection",
+				"values": ["hombre", "mujer"],
+				"entityType": "enums"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"name": "slot",
+				"values": ["upper", "lower", "footwear"],
+				"entityType": "enums"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "categories",
+				"name": "id",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "categories",
+				"name": "name",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "colors",
+				"name": "id",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "colors",
+				"name": "name",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "colors",
+				"name": "hex",
+				"type": "char(7)",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "models",
+				"name": "id",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "models",
+				"name": "collection",
+				"type": "collection",
+				"typeSchema": "public",
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "models",
+				"name": "glb_key",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "models",
+				"name": "zones_key",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "products",
+				"name": "id",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "products",
+				"name": "name",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "products",
+				"name": "description",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "products",
+				"name": "category_id",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "products",
+				"name": "model_id",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "products",
+				"name": "slot",
+				"type": "slot",
+				"typeSchema": "public",
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "products",
+				"name": "image_key",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "sizes",
+				"name": "id",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "sizes",
+				"name": "system",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "sizes",
+				"name": "label",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "variants",
+				"name": "id",
+				"type": "integer",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": {
+					"name": "variants_id_seq",
+					"type": "always",
+					"startWith": "1",
+					"minValue": "1",
+					"maxValue": "2147483647",
+					"increment": "1",
+					"cache": 1,
+					"cycle": false
+				},
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "variants",
+				"name": "product_id",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "variants",
+				"name": "color_id",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "variants",
+				"name": "size_id",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "variants",
+				"name": "price_cents",
+				"type": "integer",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "variants",
+				"name": "currency",
+				"type": "char(3)",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "variants",
+				"name": "stock",
+				"type": "integer",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": "0",
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "products",
+				"name": "products_category_id_categories_id_fk",
+				"nameExplicit": false,
+				"columns": ["category_id"],
+				"schemaTo": "public",
+				"tableTo": "categories",
+				"columnsTo": ["id"],
+				"onUpdate": "NO ACTION",
+				"onDelete": "NO ACTION",
+				"entityType": "fks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "products",
+				"name": "products_model_id_models_id_fk",
+				"nameExplicit": false,
+				"columns": ["model_id"],
+				"schemaTo": "public",
+				"tableTo": "models",
+				"columnsTo": ["id"],
+				"onUpdate": "NO ACTION",
+				"onDelete": "NO ACTION",
+				"entityType": "fks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "variants",
+				"name": "variants_product_id_products_id_fk",
+				"nameExplicit": false,
+				"columns": ["product_id"],
+				"schemaTo": "public",
+				"tableTo": "products",
+				"columnsTo": ["id"],
+				"onUpdate": "NO ACTION",
+				"onDelete": "NO ACTION",
+				"entityType": "fks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "variants",
+				"name": "variants_color_id_colors_id_fk",
+				"nameExplicit": false,
+				"columns": ["color_id"],
+				"schemaTo": "public",
+				"tableTo": "colors",
+				"columnsTo": ["id"],
+				"onUpdate": "NO ACTION",
+				"onDelete": "NO ACTION",
+				"entityType": "fks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "variants",
+				"name": "variants_size_id_sizes_id_fk",
+				"nameExplicit": false,
+				"columns": ["size_id"],
+				"schemaTo": "public",
+				"tableTo": "sizes",
+				"columnsTo": ["id"],
+				"onUpdate": "NO ACTION",
+				"onDelete": "NO ACTION",
+				"entityType": "fks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "categories",
+				"name": "categories_pkey",
+				"columns": ["id"],
+				"nameExplicit": false,
+				"entityType": "pks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "colors",
+				"name": "colors_pkey",
+				"columns": ["id"],
+				"nameExplicit": false,
+				"entityType": "pks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "models",
+				"name": "models_pkey",
+				"columns": ["id"],
+				"nameExplicit": false,
+				"entityType": "pks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "products",
+				"name": "products_pkey",
+				"columns": ["id"],
+				"nameExplicit": false,
+				"entityType": "pks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "sizes",
+				"name": "sizes_pkey",
+				"columns": ["id"],
+				"nameExplicit": false,
+				"entityType": "pks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "variants",
+				"name": "variants_pkey",
+				"columns": ["id"],
+				"nameExplicit": false,
+				"entityType": "pks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "products",
+				"name": "products_model_slot",
+				"nameExplicit": true,
+				"columns": ["model_id", "slot"],
+				"nullsNotDistinct": false,
+				"entityType": "uniques"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "sizes",
+				"name": "sizes_system_label",
+				"nameExplicit": true,
+				"columns": ["system", "label"],
+				"nullsNotDistinct": false,
+				"entityType": "uniques"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "variants",
+				"name": "variants_product_color_size",
+				"nameExplicit": true,
+				"columns": ["product_id", "color_id", "size_id"],
+				"nullsNotDistinct": false,
+				"entityType": "uniques"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "variants",
+				"name": "variants_stock_nonnegative",
+				"value": "\"variants\".\"stock\" >= 0",
+				"entityType": "checks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "variants",
+				"name": "variants_price_nonnegative",
+				"value": "\"variants\".\"price_cents\" >= 0",
+				"entityType": "checks"
+			}
+		}
+	]
+}

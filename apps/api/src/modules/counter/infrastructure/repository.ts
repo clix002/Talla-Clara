@@ -1,6 +1,6 @@
 import { eq, sql } from "drizzle-orm";
-import { db } from "../../../db/index.js";
-import { counters } from "../../../db/schemas/counter.js";
+import { db } from "@/db/index";
+import { counters } from "@/db/schemas/counter";
 
 const current = eq(counters.id, 1);
 const fields = { value: counters.value };

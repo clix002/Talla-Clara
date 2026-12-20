@@ -1,1 +1,1 @@
-export { counter } from "./presentation/routes.js";
+export { counter } from "@/modules/counter/presentation/routes";
