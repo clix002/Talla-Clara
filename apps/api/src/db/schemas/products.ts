@@ -1,0 +1,22 @@
+import { pgTable, text, unique } from "drizzle-orm/pg-core";
+import { categories } from "./categories.js";
+import { slot } from "./enum.js";
+import { models } from "./models.js";
+
+export const products = pgTable(
+	"products",
+	{
+		id: text("id").primaryKey(),
+		name: text("name").notNull(),
+		description: text("description").notNull(),
+		categoryId: text("category_id")
+			.notNull()
+			.references(() => categories.id),
+		modelId: text("model_id")
+			.notNull()
+			.references(() => models.id),
+		slot: slot("slot").notNull(),
+		imageKey: text("image_key"),
+	},
+	(t) => [unique("products_model_slot").on(t.modelId, t.slot)],
+);
