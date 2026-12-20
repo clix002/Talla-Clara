@@ -1,2 +1,3 @@
-ALTER TABLE "variants" DROP CONSTRAINT "variants_stock_nonnegative", ADD CONSTRAINT "variants_stock_nonnegative" CHECK ("stock" >= 0);--> statement-breakpoint
-ALTER TABLE "variants" DROP CONSTRAINT "variants_price_nonnegative", ADD CONSTRAINT "variants_price_nonnegative" CHECK ("price_cents" >= 0);
+-- Snapshot only: Drizzle RC omits the table qualifier on both CHECK expressions.
+-- The original constraints are equivalent. Keep their validation and avoid locking variants.
+SELECT 1;

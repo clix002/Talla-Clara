@@ -3,15 +3,24 @@ import { expect, expectTypeOf, it, vi } from "vitest";
 import { paginate } from "@/db/pagination/paginate";
 
 const { query, count } = vi.hoisted(() => ({ query: vi.fn(), count: vi.fn() }));
-vi.mock("@/db/index", () => ({
-	db: { query: { products: { findMany: query } }, $count: count },
-}));
+vi.mock("@/db/index", () => {
+	const tx = {
+		execute: vi.fn(),
+		query: { products: { findMany: query } },
+		$count: count,
+	};
+	return {
+		db: {
+			transaction: (run: (client: typeof tx) => Promise<unknown>) => run(tx),
+		},
+	};
+});
 
 function setup(total: number, rows: object[] = []) {
 	query
 		.mockReset()
-		.mockReturnValueOnce({ getSQL: () => sql`select 1` })
-		.mockResolvedValue(rows);
+		.mockResolvedValueOnce(rows)
+		.mockReturnValueOnce({ getSQL: () => sql`select 1` });
 	count.mockReset().mockResolvedValue(total);
 }
 
@@ -32,7 +41,8 @@ it("preserves the selection and uses the requested limit and offset", async () =
 		hasNextPage: false,
 		hasPreviousPage: true,
 	});
-	expect(query).toHaveBeenLastCalledWith(
+	expect(query).toHaveBeenNthCalledWith(
+		1,
 		expect.objectContaining({ limit: 12, offset: 12, orderBy: { id: "asc" } }),
 	);
 	expect(query.mock.calls[0][0].where).toBe(query.mock.calls[1][0].where);
@@ -103,7 +113,8 @@ it("infers nested relations and keeps a stable sort", async () => {
 	>().toEqualTypeOf<{
 		name: string;
 	}>();
-	expect(query).toHaveBeenLastCalledWith(
+	expect(query).toHaveBeenNthCalledWith(
+		1,
 		expect.objectContaining({ orderBy: { name: "desc", id: "asc" } }),
 	);
 });

@@ -28,21 +28,25 @@ export async function fetchPage({
 	offset,
 	options,
 }: PageRequest) {
-	const query: ModelQuery = db.query[model];
-	const { columns, with: include, orderBy } = options;
+	return db.transaction(
+		async (tx) => {
+			await tx.execute(sql`SET LOCAL statement_timeout = '3s'`);
+			const query: ModelQuery = tx.query[model];
+			const { columns, with: include, orderBy } = options;
+			const items = await query.findMany({
+				columns,
+				with: include,
+				where,
+				orderBy: { ...orderBy, id: orderBy?.id ?? "asc" },
+				limit,
+				offset,
+			});
 
-	// Count matching IDs before pagination, without loading related rows.
-	const matches = query.findMany({ columns: { id: true }, where });
-	const [items, total] = await Promise.all([
-		query.findMany({
-			columns,
-			with: include,
-			where,
-			orderBy: { ...orderBy, id: orderBy?.id ?? "asc" },
-			limit,
-			offset,
-		}),
-		db.$count(sql`(${matches.getSQL()}) as matched`),
-	]);
-	return { items, total };
+			// Count matching IDs in the same snapshot, without loading related rows.
+			const matches = query.findMany({ columns: { id: true }, where });
+			const total = await tx.$count(sql`(${matches.getSQL()}) as matched`);
+			return { items, total };
+		},
+		{ isolationLevel: "repeatable read", accessMode: "read only" },
+	);
 }
