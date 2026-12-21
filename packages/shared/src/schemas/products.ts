@@ -2,6 +2,7 @@ import {
 	pageInfoSchema,
 	paginationSchema,
 } from "@talla-clara/shared/schemas/pagination";
+import { queryInteger } from "@talla-clara/shared/schemas/query";
 import { isUndefined } from "es-toolkit";
 import { z } from "zod";
 
@@ -38,7 +39,7 @@ export const createProductSchema = z.strictObject({
 });
 
 const filters = z.strictObject({
-	search: z.string().trim().optional(),
+	search: z.string().optional(),
 	collection: z.enum(collections).optional(),
 	categories: ids,
 	colors: ids,
@@ -64,20 +65,26 @@ export const productFiltersSchema = filters.refine(
 
 export type ProductFilters = z.input<typeof productFiltersSchema>;
 
+export const productsSearchSchema = productFiltersSchema.strip().catch({});
+export type ProductsSearch = z.infer<typeof productsSearchSchema>;
+export type ChangeSearch = (changes: ProductsSearch, replace?: boolean) => void;
+
+export const productApiFiltersSchema = productFiltersSchema.safeExtend({
+	ids,
+	search: z.string().trim().optional(),
+});
+
 const queryIds = z
 	.union([z.string().transform((value) => [value]), z.array(z.string())])
 	.optional()
 	.pipe(ids);
-const queryPrice = z
-	.string()
-	.regex(/^\d+$/)
-	.transform(Number)
-	.optional()
-	.pipe(priceCents.optional());
+const queryPrice = queryInteger.optional();
 
 export const productListQuerySchema = filters
 	.extend({
 		...paginationSchema.shape,
+		search: productApiFiltersSchema.shape.search,
+		ids: queryIds,
 		categories: queryIds,
 		colors: queryIds,
 		sizes: queryIds,
@@ -103,3 +110,15 @@ export const productListSchema = z.object({
 	info: pageInfoSchema,
 });
 export type ProductList = z.infer<typeof productListSchema>;
+
+export const productOptionsSchema = z.object({
+	categories: z.array(
+		namedItem.extend({ count: z.int().nonnegative(), footwear: z.boolean() }),
+	),
+	colors: z.array(namedItem.extend({ hex: z.string() })),
+	sizes: z.array(
+		z.object({ id: z.string(), system: z.string(), label: z.string() }),
+	),
+	maxPriceCents: priceCents,
+});
+export type ProductOptions = z.infer<typeof productOptionsSchema>;

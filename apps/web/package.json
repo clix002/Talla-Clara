@@ -10,23 +10,26 @@
 		"typecheck": "tsc -b"
 	},
 	"dependencies": {
+		"@fontsource-variable/inter": "5.2.8",
+		"@hookform/resolvers": "7.0.22",
+		"@talla-clara/shared": "workspace:*",
 		"@talla-clara/ui": "workspace:*",
+		"@tanstack/react-query": "5.108.9",
+		"@tanstack/react-router": "1.171.0",
+		"es-toolkit": "1.54.0",
+		"hono": "catalog:",
+		"lucide-react": "^1.94.0",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1",
-		"@tanstack/react-query": "5.108.9",
-		"hono": "catalog:",
-		"@tanstack/react-router": "1.171.0",
-		"@hookform/resolvers": "7.0.22",
 		"react-hook-form": "7.94.0",
 		"sonner": "2.0.8",
-		"es-toolkit": "1.54.0",
-		"@talla-clara/shared": "workspace:*",
 		"zod": "catalog:"
 	},
 	"devDependencies": {
 		"@babel/core": "^7.29.19",
 		"@rolldown/plugin-babel": "^0.3.2",
 		"@tailwindcss/vite": "^4.3.5",
+		"@talla-clara/api": "workspace:*",
 		"@types/babel__core": "^7.20.5",
 		"@types/node": "^26.6.12",
 		"@types/react": "catalog:",
@@ -35,7 +38,6 @@
 		"babel-plugin-react-compiler": "^1.0.0",
 		"tailwindcss": "catalog:",
 		"typescript": "catalog:",
-		"vite": "^8.4.3",
-		"@talla-clara/api": "workspace:*"
+		"vite": "^8.4.3"
 	}
 }

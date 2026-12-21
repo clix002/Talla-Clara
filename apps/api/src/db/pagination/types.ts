@@ -3,7 +3,6 @@ import type {
 	BuildQueryResult,
 	DBQueryConfigRoot,
 	DBQueryConfigWith,
-	RelationsOrderBy,
 } from "drizzle-orm";
 import type { FilterModel, Filters } from "@/db/filters/registry";
 import type { pageInfo } from "@/db/pagination/page";
@@ -17,7 +16,6 @@ export type PageQuery<Model extends FilterModel> = Filters<Model> &
 export type PageOptions<Model extends FilterModel> = {
 	columns?: DBQueryConfigRoot<"many", Schema, Schema[Model]>["columns"];
 	with?: DBQueryConfigWith<Schema, Schema[Model]["relations"]>;
-	orderBy?: RelationsOrderBy<Schema[Model], Schema>;
 };
 
 export type PageResult<

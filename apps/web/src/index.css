@@ -1,1 +1,33 @@
+@import "@fontsource-variable/inter";
 @import "@talla-clara/ui/globals.css";
+
+@theme {
+	--font-sans: "Inter Variable", sans-serif;
+	--color-brand: #bffa58;
+}
+:root {
+	--foreground: #171916;
+	--primary: var(--foreground);
+	--card-foreground: var(--foreground);
+	--muted-foreground: #61665e;
+	--muted: #f4f5f3;
+	--border: #dfe3dc;
+	--input: var(--border);
+}
+@layer base {
+	button:not(:disabled),
+	[role="combobox"] {
+		cursor: pointer;
+	}
+	:focus-visible {
+		outline: 2px solid var(--foreground);
+		outline-offset: 3px;
+	}
+}
+@utility page-width {
+	width: min(100% - 2rem, 83rem);
+	margin-inline: auto;
+	@media (width >= 48rem) {
+		width: min(92%, 83rem);
+	}
+}

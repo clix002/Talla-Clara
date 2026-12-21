@@ -1,10 +1,10 @@
-INSERT INTO categories (id, name) VALUES ('shirts', 'Polos');
+INSERT INTO categories (id, name) VALUES ('fixtures', 'Pruebas');
 INSERT INTO models (id, collection, glb_key, zones_key) VALUES
   ('a', 'men', 'a.glb', 'a.bin'), ('b', 'women', 'b.glb', 'b.bin'), ('c', 'men', 'c.glb', 'c.bin');
 INSERT INTO products (id, name, description, category_id, model_id, slot, image_key) VALUES
-  ('1', 'Polo 100%', '', 'shirts', 'a', 'upper', 'polo.webp'),
-  ('2', 'Polo', '', 'shirts', 'b', 'upper', NULL),
-  ('0', 'Sin variantes', '', 'shirts', 'c', 'upper', NULL);
+  ('1', 'Prueba 100%', '', 'fixtures', 'a', 'upper', 'polo.webp'),
+  ('2', 'Prueba', '', 'fixtures', 'b', 'upper', NULL),
+  ('0', 'Sin variantes', '', 'fixtures', 'c', 'upper', NULL);
 INSERT INTO colors (id, name, hex) VALUES ('black', 'Negro', '#000000'), ('red', 'Rojo', '#ff0000');
 INSERT INTO sizes (id, system, label) VALUES ('m', 'alpha', 'M'), ('s', 'alpha', 'S');
 INSERT INTO variants (product_id, color_id, size_id, price_cents, currency, stock) VALUES

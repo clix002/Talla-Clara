@@ -7,7 +7,7 @@ export default defineConfig({
 	webServer: {
 		command:
 			"pnpm --filter @talla-clara/api exec tsx --env-file=../../.env test/e2e-server.ts",
-		url: `${baseURL}/api/counter`,
+		url: `${baseURL}/api/products`,
 		gracefulShutdown: { signal: "SIGTERM", timeout: 5000 },
 	},
 });

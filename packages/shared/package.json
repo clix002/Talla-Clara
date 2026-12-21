@@ -3,8 +3,9 @@
 	"private": true,
 	"type": "module",
 	"exports": {
+		"./utils/nullable": "./src/utils/nullable.ts",
+		"./schemas/query": "./src/schemas/query.ts",
 		"./schemas/products": "./src/schemas/products.ts",
-		"./schemas/counter": "./src/schemas/counter.ts",
 		"./schemas/pagination": "./src/schemas/pagination.ts"
 	},
 	"scripts": {

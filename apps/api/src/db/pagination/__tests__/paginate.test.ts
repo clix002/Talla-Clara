@@ -105,7 +105,6 @@ it("infers nested relations and keeps a stable sort", async () => {
 					with: { color: { columns: { name: true } } },
 				},
 			},
-			orderBy: { name: "desc" },
 		},
 	);
 	expectTypeOf<
@@ -115,6 +114,6 @@ it("infers nested relations and keeps a stable sort", async () => {
 	}>();
 	expect(query).toHaveBeenNthCalledWith(
 		1,
-		expect.objectContaining({ orderBy: { name: "desc", id: "asc" } }),
+		expect.objectContaining({ orderBy: { id: "asc" } }),
 	);
 });

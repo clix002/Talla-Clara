@@ -2,8 +2,10 @@ import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import {
 	productListQuerySchema,
 	productListSchema,
+	productOptionsSchema,
 } from "@talla-clara/shared/schemas/products";
 import { getProductList } from "@/modules/products/application/list-products";
+import { getProductOptions } from "@/modules/products/infrastructure/options";
 
 const errorResponse = {
 	"application/json": { schema: z.object({ error: z.string() }) },
@@ -29,11 +31,27 @@ const list = createRoute({
 	},
 });
 
-export const products = new OpenAPIHono().openapi(
-	list,
-	async (c) => c.json(await getProductList(c.req.valid("query")), 200),
-	(result, c) => {
-		if (!result.success)
-			return c.json({ error: result.error.issues[0].message }, 400);
-	},
-);
+export const products = new OpenAPIHono()
+	.openapi(
+		list,
+		async (c) => c.json(await getProductList(c.req.valid("query")), 200),
+		(result, c) => {
+			if (!result.success)
+				return c.json({ error: result.error.issues[0].message }, 400);
+		},
+	)
+	.openapi(
+		createRoute({
+			method: "get",
+			path: "/options",
+			tags: ["Productos"],
+			summary: "Opciones de filtro de productos",
+			responses: {
+				200: {
+					description: "Opciones disponibles",
+					content: { "application/json": { schema: productOptionsSchema } },
+				},
+			},
+		}),
+		async (c) => c.json(await getProductOptions(), 200),
+	);

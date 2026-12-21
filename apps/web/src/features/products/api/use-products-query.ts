@@ -1,0 +1,46 @@
+import type {
+	ProductList,
+	ProductsSearch,
+} from "@talla-clara/shared/schemas/products";
+import {
+	type InfiniteData,
+	keepPreviousData,
+	useInfiniteQuery,
+} from "@tanstack/react-query";
+import { productKeys } from "@/lib/query-keys";
+import { getProducts } from "./get-products";
+
+function selectProducts({ pages }: InfiniteData<ProductList>) {
+	return pages.flatMap(({ docs }) => docs);
+}
+
+export function useProductsQuery(filters: ProductsSearch = {}) {
+	const query = useInfiniteQuery({
+		queryKey: productKeys.list(filters),
+		initialPageParam: 1,
+		queryFn: ({ signal, pageParam }) =>
+			getProducts({ filters, page: pageParam, signal }),
+		getNextPageParam: ({ info }) =>
+			info.hasNextPage ? info.page + 1 : undefined,
+		select: selectProducts,
+		placeholderData: keepPreviousData,
+	});
+
+	const canLoadMore =
+		query.hasNextPage &&
+		!query.isFetching &&
+		!query.isPlaceholderData &&
+		!query.isError;
+
+	return {
+		canLoadMore,
+		data: query.data,
+		error: query.error,
+		isPending: query.isPending,
+		isFetching: query.isFetching,
+		isFetchingNextPage: query.isFetchingNextPage,
+		isFetchNextPageError: query.isFetchNextPageError,
+		fetchNextPage: query.fetchNextPage,
+		refetch: query.refetch,
+	};
+}

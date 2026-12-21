@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { serve } from "@hono/node-server";
@@ -5,6 +6,7 @@ import { serveStatic } from "@hono/node-server/serve-static";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Client, escapeIdentifier } from "pg";
 import { databaseConfig } from "@/db/config";
+import { seedProducts } from "@/db/seeds/products";
 
 // Drizzle qualifies enums and foreign keys with "public". Isolate the entire database.
 const database = `e2e_${randomUUID().replaceAll("-", "")}`;
@@ -26,6 +28,19 @@ try {
 			await db.$client.query(
 				await readFile(new URL("./products.sql", import.meta.url), "utf8"),
 			);
+			// A colliding ID must abort the entire seed before attaching inventory.
+			await db.$client.query(`
+				INSERT INTO products (id, name, description, category_id, model_id, slot)
+				VALUES ('05-upper', 'Otro producto', '', 'fixtures', 'a', 'lower')
+			`);
+			await assert.rejects(seedProducts(db), /05-upper no coincide/);
+			const inventory = await db.$client.query(
+				"SELECT 1 FROM variants WHERE product_id = '05-upper'",
+			);
+			assert.equal(inventory.rowCount, 0);
+			await db.$client.query("DELETE FROM products WHERE id = '05-upper'");
+			await seedProducts(db);
+			await seedProducts(db);
 			process.env.UPLOADTHING_APP_ID = "catalog-test";
 			const { app } = await import("@/app");
 			app.use("/*", serveStatic({ root: "../web/dist" }));
