@@ -1,12 +1,9 @@
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { Scalar } from "@scalar/hono-api-reference";
 import { HTTPException } from "hono/http-exception";
-import { counter } from "@/modules/counter/index";
 import { products } from "@/modules/products/index";
 
-export const app = new OpenAPIHono()
-	.route("/api/counter", counter)
-	.route("/api/products", products);
+export const app = new OpenAPIHono().route("/api/products", products);
 
 export type AppType = typeof app;
 

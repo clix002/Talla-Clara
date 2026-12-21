@@ -1,11 +1,12 @@
 import {
 	type ProductFilters,
-	productFiltersSchema,
+	productApiFiltersSchema,
 } from "@talla-clara/shared/schemas/products";
 import type { RelationsFilter } from "drizzle-orm";
 import { EmptyFilter } from "drizzle-orm/relations";
 import { isUndefined } from "es-toolkit";
 import { isEmpty } from "es-toolkit/compat";
+import type { z } from "zod";
 import type { relations } from "@/db/relations";
 
 type ProductWhere = RelationsFilter<
@@ -13,9 +14,12 @@ type ProductWhere = RelationsFilter<
 	typeof relations
 >;
 
-export function productFilters(input: ProductFilters): ProductWhere {
-	const filters = productFiltersSchema.parse(input);
+export function productFilters(
+	input: z.input<typeof productApiFiltersSchema>,
+): ProductWhere {
+	const filters = productApiFiltersSchema.parse(input);
 	return {
+		id: { in: filters.ids ?? EmptyFilter },
 		name: matchName(filters.search),
 		categoryId: { in: filters.categories ?? EmptyFilter },
 		model: { collection: filters.collection ?? EmptyFilter },

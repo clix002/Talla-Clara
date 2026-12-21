@@ -19,11 +19,11 @@ test("devuelve precios, imágenes y opciones sin duplicados", async ({
 	expect(docs).toEqual([
 		{
 			id: "1",
-			name: "Polo 100%",
+			name: "Prueba 100%",
 			imageUrl: "https://catalog-test.ufs.sh/f/polo.webp",
 			priceCents: 1000,
 			currency: "PEN",
-			category: { id: "shirts", name: "Polos" },
+			category: { id: "fixtures", name: "Pruebas" },
 			colors: [
 				{ id: "black", name: "Negro", hex: "#000000" },
 				{ id: "red", name: "Rojo", hex: "#ff0000" },
@@ -39,7 +39,8 @@ test("devuelve precios, imágenes y opciones sin duplicados", async ({
 test("pagina productos y calcula el precio solo con variantes coincidentes", async ({
 	request,
 }) => {
-	const url = "/api/products?colors=black&colors=red&sizes=m&pageSize=1";
+	const url =
+		"/api/products?categories=fixtures&colors=black&colors=red&sizes=m&pageSize=1";
 	const first = await (await request.get(url)).json();
 	expect(first.info).toEqual({
 		page: 1,
@@ -67,7 +68,7 @@ test("pagina productos y calcula el precio solo con variantes coincidentes", asy
 
 test("no mezcla talla y color de variantes distintas", async ({ request }) => {
 	const response = await request.get(
-		"/api/products?collection=men&categories=shirts&colors=black&sizes=m",
+		"/api/products?collection=men&categories=fixtures&colors=black&sizes=m",
 	);
 	expect(await response.json()).toMatchObject({
 		docs: [],
@@ -87,6 +88,7 @@ test("valida los filtros y publica el contrato de productos", async ({
 		"collection=other",
 		"colors=",
 		"unknown=1",
+		"sort=ascending",
 	]) {
 		const response = await request.get(`/api/products?${query}`);
 		expect(response.status(), query).toBe(400);
@@ -97,10 +99,22 @@ test("valida los filtros y publica el contrato de productos", async ({
 test("excluye productos sin variantes antes de paginar y contar", async ({
 	request,
 }) => {
-	const response = await request.get("/api/products?pageSize=1");
+	const response = await request.get(
+		"/api/products?categories=fixtures&pageSize=1",
+	);
 	expect(response.status()).toBe(200);
 	expect(await response.json()).toMatchObject({
 		docs: [{ id: "1", priceCents: 1000, currency: "PEN" }],
 		info: { total: 2, totalPages: 2 },
+	});
+});
+
+test("filtra por rango de precios y pagina por id", async ({ request }) => {
+	const response = await request.get(
+		"/api/products?categories=fixtures&minPriceCents=1500&maxPriceCents=2000&pageSize=1",
+	);
+	expect(await response.json()).toMatchObject({
+		docs: [{ id: "1", priceCents: 2000 }],
+		info: { total: 2 },
 	});
 });

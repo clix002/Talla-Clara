@@ -1,8 +1,7 @@
+import { queryInteger } from "@talla-clara/shared/schemas/query";
 import { z } from "zod";
 
-const positiveInteger = z
-	.union([z.number(), z.string().regex(/^\d+$/).transform(Number)])
-	.pipe(z.int32().positive());
+const positiveInteger = queryInteger.pipe(z.number().positive());
 
 export const paginationSchema = z.object({
 	page: positiveInteger.default(1),

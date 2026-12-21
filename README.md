@@ -4,6 +4,10 @@
 ([ -f .env ] || cp .env.example .env) && pnpm install && pnpm dev
 ```
 
+## Productos de desarrollo
+
+Con la base iniciada y las migraciones aplicadas, ejecuta `pnpm db:seed`. Lee los 18 artículos de `packages/assets/catalogo/catalogo.json` y usa las claves públicas de UploadThing. No requiere un token de escritura. Los precios, las tallas y las existencias de ejemplo se definen en `apps/api/src/db/seeds`. Puedes repetir la carga sin duplicar filas ni sobrescribir inventario existente.
+
 ## Actualizar una base existente a Drizzle 1.0 RC
 
 1. Detén los procesos que ejecutan migraciones, incluido `pnpm dev`. Espera a que termine cualquier migración anterior antes de cambiar de versión.

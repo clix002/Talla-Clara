@@ -1,17 +1,7 @@
 import { sql } from "drizzle-orm";
-import type { PgAsyncRelationalQueryHKT } from "drizzle-orm/pg-core";
-import type { RelationalQueryBuilder } from "drizzle-orm/pg-core/query-builders/query";
 import type { buildFilters, FilterModel } from "@/db/filters/registry";
 import { db } from "@/db/index";
 import type { PageOptions } from "@/db/pagination/types";
-import type { relations } from "@/db/relations";
-
-type Schema = typeof relations;
-type ModelQuery = RelationalQueryBuilder<
-	Schema,
-	Schema[FilterModel],
-	PgAsyncRelationalQueryHKT
->;
 
 interface PageRequest {
 	model: FilterModel;
@@ -21,7 +11,7 @@ interface PageRequest {
 	options: PageOptions<FilterModel>;
 }
 
-export async function fetchPage({
+export function fetchPage({
 	model,
 	where,
 	limit,
@@ -31,13 +21,11 @@ export async function fetchPage({
 	return db.transaction(
 		async (tx) => {
 			await tx.execute(sql`SET LOCAL statement_timeout = '3s'`);
-			const query: ModelQuery = tx.query[model];
-			const { columns, with: include, orderBy } = options;
+			const query = tx.query[model];
 			const items = await query.findMany({
-				columns,
-				with: include,
+				...options,
 				where,
-				orderBy: { ...orderBy, id: orderBy?.id ?? "asc" },
+				orderBy: { id: "asc" },
 				limit,
 				offset,
 			});
