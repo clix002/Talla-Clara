@@ -1,22 +1,14 @@
 import { countDistinct, eq, max, sql } from "drizzle-orm";
-import { allKeyed } from "es-toolkit";
-import { db } from "@/db";
+import { readTransaction } from "@/db/read-transaction";
 import { categories } from "@/db/schemas/categories";
 import { colors } from "@/db/schemas/colors";
 import { products } from "@/db/schemas/products";
 import { sizes } from "@/db/schemas/sizes";
 import { variants } from "@/db/schemas/variants";
 
-async function getMaxPriceCents() {
-	const [price] = await db
-		.select({ max: max(variants.priceCents) })
-		.from(variants);
-	return price.max ?? 0;
-}
-
 export function getProductOptions() {
-	return allKeyed({
-		categories: db
+	return readTransaction(async (tx) => {
+		const groups = await tx
 			.select({
 				id: categories.id,
 				name: categories.name,
@@ -27,13 +19,13 @@ export function getProductOptions() {
 			.innerJoin(products, eq(categories.id, products.categoryId))
 			.innerJoin(variants, eq(variants.productId, products.id))
 			.groupBy(categories.id)
-			.orderBy(categories.name),
-		colors: db
+			.orderBy(categories.name);
+		const availableColors = await tx
 			.selectDistinct({ id: colors.id, name: colors.name, hex: colors.hex })
 			.from(colors)
 			.innerJoin(variants, eq(variants.colorId, colors.id))
-			.orderBy(colors.name),
-		sizes: db
+			.orderBy(colors.name);
+		const availableSizes = await tx
 			.selectDistinct({
 				id: sizes.id,
 				label: sizes.label,
@@ -41,7 +33,15 @@ export function getProductOptions() {
 			})
 			.from(sizes)
 			.innerJoin(variants, eq(variants.sizeId, sizes.id))
-			.orderBy(sizes.label),
-		maxPriceCents: getMaxPriceCents(),
+			.orderBy(sizes.label);
+		const [price] = await tx
+			.select({ max: max(variants.priceCents) })
+			.from(variants);
+		return {
+			categories: groups,
+			colors: availableColors,
+			sizes: availableSizes,
+			maxPriceCents: price.max ?? 0,
+		};
 	});
 }

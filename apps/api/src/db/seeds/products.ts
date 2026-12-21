@@ -4,7 +4,8 @@ import {
 	createProductSchema,
 	productSlots,
 } from "@talla-clara/shared/schemas/products";
-import { uniqBy } from "es-toolkit";
+import { inArray } from "drizzle-orm";
+import { isEqual, keyBy, uniqBy } from "es-toolkit";
 import { z } from "zod";
 import type { db } from "@/db";
 import { categories } from "@/db/schemas/categories";
@@ -93,10 +94,29 @@ export async function seedProducts(database: typeof db) {
 				})),
 			)
 			.onConflictDoNothing({ target: models.id });
+		const expected = rows.map(({ variants: _, ...product }) => product);
 		await tx
 			.insert(products)
-			.values(rows.map(({ variants: _, ...product }) => product))
+			.values(expected)
 			.onConflictDoNothing({ target: products.id });
+		const stored = await tx
+			.select()
+			.from(products)
+			.where(
+				inArray(
+					products.id,
+					expected.map(({ id }) => id),
+				),
+			)
+			.for("update");
+		const byId = keyBy(stored, (product) => product.id);
+		for (const product of expected) {
+			if (!isEqual(byId[product.id], product)) {
+				throw new Error(
+					`El producto ${product.id} no coincide con el catálogo de ejemplo`,
+				);
+			}
+		}
 		await tx
 			.insert(variants)
 			.values(

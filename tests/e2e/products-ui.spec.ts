@@ -202,3 +202,34 @@ test("conserva la primera página y reintenta solo la segunda si falla", async (
 	await expect(cards).toHaveCount(20);
 	expect(firstPageRequests).toBe(initialRequests);
 });
+
+test("respeta los precios de la URL aunque superen el inventario", async ({
+	page,
+}) => {
+	const min = page.getByRole("slider", { name: "Precio mínimo" });
+	const max = page.getByRole("slider", { name: "Precio máximo" });
+	await page.goto("/?minPriceCents=900000");
+	await expect(min).toHaveAttribute("aria-valuenow", "9000");
+	await expect(max).toHaveAttribute("aria-valuenow", "9000");
+	await expect(min).toHaveAttribute("aria-valuemax", "9000");
+	await expect(page).toHaveURL(/minPriceCents=900000/);
+	await page.goto("/?maxPriceCents=950000");
+	await expect(max).toHaveAttribute("aria-valuemax", "9500");
+	await expect(max).toHaveAttribute("aria-valuenow", "9500");
+});
+
+test("anuncia resultados y permite elegir calzado al ampliar las tallas", async ({
+	page,
+}) => {
+	await page.goto("/");
+	const status = page
+		.getByRole("status")
+		.filter({ hasText: "Resultados actualizados" });
+	await expect(status).toContainText("visibles: 12.");
+	await page.getByRole("checkbox", { name: "Polos" }).check();
+	await expect(status).toContainText("visibles: 2.");
+	await page.getByRole("checkbox", { name: "Zapatillas" }).check();
+	const size = page.getByRole("button", { name: "43", exact: true });
+	await size.click();
+	await expect(size).toHaveAttribute("aria-pressed", "true");
+});

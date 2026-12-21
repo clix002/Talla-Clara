@@ -6,6 +6,12 @@ import { useProductsQuery } from "./api/use-products-query";
 import { LoadMoreProducts } from "./components/load-more-products";
 import { ProductGrid } from "./components/product-grid";
 
+function resultsMessage(loading: boolean, count: number) {
+	if (loading) return "Actualizando productos…";
+	if (count === 0) return "";
+	return `Resultados actualizados. Productos visibles: ${count}.`;
+}
+
 export function ProductsPage() {
 	const { filters, updateFilters, resetFilters } = useProductFilters();
 	const {
@@ -25,6 +31,12 @@ export function ProductsPage() {
 			<SiteHeader />
 			<main className="page-width pt-6 pb-14 md:pt-10">
 				<FiltersLayout filters={filters} onChange={updateFilters}>
+					<p role="status" className="sr-only">
+						{!error &&
+							!isPending &&
+							!isFetchingNextPage &&
+							resultsMessage(isFetching, products?.length ?? 0)}
+					</p>
 					<div aria-busy={isFetching}>
 						{isPending && <p role="status">Cargando productos…</p>}
 						{products && (

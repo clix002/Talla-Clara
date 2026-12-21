@@ -3,7 +3,12 @@ import { formatPrice, fromCents, toCents } from "@/utils/money";
 import type { FilterFieldProps } from "../../types";
 export function PriceFilter({ options, filters, onChange }: FilterFieldProps) {
 	const { minPriceCents, maxPriceCents } = filters;
-	const maxPrice = Math.max(1, Math.ceil(fromCents(options.maxPriceCents)));
+	const upperBound = Math.max(
+		options.maxPriceCents,
+		minPriceCents ?? 0,
+		maxPriceCents ?? 0,
+	);
+	const maxPrice = Math.max(1, Math.ceil(fromCents(upperBound)));
 	const price = [
 		fromCents(minPriceCents ?? 0),
 		maxPriceCents === undefined ? maxPrice : fromCents(maxPriceCents),
