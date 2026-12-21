@@ -2,6 +2,7 @@ import { Input } from "@talla-clara/ui/components/input";
 import { Search } from "lucide-react";
 import type { ReactNode } from "react";
 import type { FilterControls } from "../types";
+import { SearchToolbarSkeleton } from "./search-toolbar.skeleton";
 
 interface ToolbarProps extends FilterControls {
 	mobileFilters: ReactNode;
@@ -13,7 +14,7 @@ export function SearchToolbar({
 	mobileFilters,
 }: ToolbarProps) {
 	return (
-		<div className="flex items-center gap-3 mb-5 md:mb-6">
+		<div className="sticky-controls z-20 flex items-center gap-3 bg-background pb-5 md:pb-6">
 			<div className="relative min-w-0 flex-1">
 				<Search
 					aria-hidden
@@ -35,3 +36,5 @@ export function SearchToolbar({
 		</div>
 	);
 }
+
+SearchToolbar.Skeleton = SearchToolbarSkeleton;

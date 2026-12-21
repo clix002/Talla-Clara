@@ -1,14 +1,17 @@
 import { Button } from "@talla-clara/ui/components/button";
+import { range } from "es-toolkit";
 import { isEmpty } from "es-toolkit/compat";
 import type { Product } from "../types";
 import { ProductCard } from "./product-card";
 
+const placeholders = range(12).map((id) => <ProductCard.Skeleton key={id} />);
+
 interface GridProps {
-	products: Product[];
+	products: Product[] | undefined;
 	onReset: () => void;
 }
 export function ProductGrid({ products, onReset }: GridProps) {
-	if (isEmpty(products))
+	if (products && isEmpty(products))
 		return (
 			<section
 				role="status"
@@ -25,11 +28,11 @@ export function ProductGrid({ products, onReset }: GridProps) {
 	return (
 		<section
 			aria-label="Productos"
-			className="grid min-w-0 grid-cols-2 content-start gap-x-3 gap-y-6 md:grid-cols-3 md:gap-x-5"
+			className="grid min-w-0 grid-cols-2 content-start gap-x-3 gap-y-7 md:grid-cols-3 md:gap-x-5 md:gap-y-9 2xl:grid-cols-4"
 		>
-			{products.map((product) => (
+			{products?.map((product) => (
 				<ProductCard key={product.id} product={product} />
-			))}
+			)) ?? placeholders}
 		</section>
 	);
 }

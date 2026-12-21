@@ -56,6 +56,7 @@ test("carga la página siguiente al hacer scroll y conserva las tarjetas sin acc
 		page.getByRole("button", { name: "Cargar más productos" }),
 	).toHaveCount(0);
 	await expect(grid.locator("button,a")).toHaveCount(0);
+	await expect(grid.getByText("Marrón", { exact: true })).toHaveCount(0);
 	await expect(page.getByRole("combobox")).toHaveCount(0);
 	await expect(
 		page.getByText(/Favoritos|Mis medidas|Probador|20 productos/),
@@ -195,12 +196,14 @@ test("conserva la primera página y reintenta solo la segunda si falla", async (
 	await expect(cards).toHaveCount(12);
 	const initialRequests = firstPageRequests;
 	await page.keyboard.press("End");
-	await expect(page.getByRole("alert")).toContainText("No se pudieron cargar");
+	const alert = page.getByRole("alert");
+	await expect(alert).toContainText("No se pudieron cargar más productos");
 	await expect(cards).toHaveCount(12);
 	fail = false;
 	await page.getByRole("button", { name: "Reintentar" }).click();
 	await expect(cards).toHaveCount(20);
 	expect(firstPageRequests).toBe(initialRequests);
+	await expect(alert).toHaveCount(0);
 });
 
 test("respeta los precios de la URL aunque superen el inventario", async ({
@@ -232,4 +235,90 @@ test("anuncia resultados y permite elegir calzado al ampliar las tallas", async 
 	const size = page.getByRole("button", { name: "43", exact: true });
 	await size.click();
 	await expect(size).toHaveAttribute("aria-pressed", "true");
+});
+
+test("muestra esqueletos solo mientras carga la primera página", async ({
+	page,
+}) => {
+	let release = () => {};
+	const delayed = new Promise<void>((resolve) => {
+		release = resolve;
+	});
+	await page.route("**/api/products?page=1", async (route) => {
+		await delayed;
+		await route.continue();
+	});
+	await page.goto("/");
+	const grid = page.getByRole("region", { name: "Productos", exact: true });
+	const skeletons = grid.locator('[data-slot="skeleton"]');
+	try {
+		await expect(skeletons.first()).toBeVisible();
+		await expect(
+			page.getByRole("status").filter({ hasText: "Cargando productos" }),
+		).toBeAttached();
+	} finally {
+		release();
+	}
+	await expect(grid.locator('[data-slot="card"]')).toHaveCount(12);
+	await expect(skeletons).toHaveCount(0);
+});
+
+test("mantiene los filtros y el buscador fijos y recupera el encabezado al subir", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 1440, height: 800 });
+	await page.goto("/");
+	const header = page.getByRole("banner");
+	const search = page.getByRole("searchbox");
+	const category = page.getByRole("checkbox", { name: "Polos" });
+	await expect(category).toBeVisible();
+	await expect(page.locator('[data-slot="card"]')).toHaveCount(12);
+	await page.evaluate(() => window.scrollTo(0, 280));
+	await expect
+		.poll(() => header.evaluate((el) => el.getBoundingClientRect().bottom))
+		.toBeLessThanOrEqual(0);
+	const top = (element: typeof search) =>
+		element.evaluate((el) => el.getBoundingClientRect().top);
+	await expect.poll(() => top(search)).toBe(24);
+	const categoryY = await top(category);
+	await page.evaluate(() => window.scrollTo(0, 640));
+	await expect.poll(() => top(category)).toBe(categoryY);
+	await expect(search).toBeInViewport();
+	await page.evaluate(() => window.scrollTo(0, 420));
+	await expect(header).toBeInViewport({ ratio: 1 });
+	await expect.poll(() => top(search)).toBe(88);
+	await expect(category).toBeInViewport();
+});
+
+test("reserva el espacio de los filtros mientras llegan las opciones", async ({
+	page,
+}) => {
+	let release = () => {};
+	const delayed = new Promise<void>((resolve) => {
+		release = resolve;
+	});
+	await page.route("**/api/products/options", async (route) => {
+		await delayed;
+		await route.continue();
+	});
+	await page.goto("/");
+	const panel = page.getByRole("complementary");
+	try {
+		await expect(page.locator('[data-slot="card"]')).toHaveCount(12);
+		await expect(panel.locator('[data-slot="skeleton"]').first()).toBeVisible();
+		await page.setViewportSize({ width: 390, height: 844 });
+		await expect(page.locator('[data-slot="skeleton"]:visible')).toHaveCount(1);
+		await expect(
+			page.getByRole("status", { name: "Cargando filtros" }),
+		).toBeVisible();
+		await expect(page.getByRole("searchbox")).toBeEnabled();
+	} finally {
+		release();
+	}
+	await expect(
+		page.getByRole("button", { name: "Filtros", exact: true }),
+	).toBeVisible();
+	await expect(page.locator('[data-slot="skeleton"]')).toHaveCount(0);
+	await page.setViewportSize({ width: 1280, height: 800 });
+	await expect(panel.getByRole("checkbox", { name: "Polos" })).toBeVisible();
 });

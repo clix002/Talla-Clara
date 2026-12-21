@@ -1,11 +1,16 @@
 import { Link } from "@tanstack/react-router";
+import { useHideOnScroll } from "@/hooks/use-hide-on-scroll";
+
 export function SiteHeader() {
+	const { hidden, show } = useHideOnScroll();
+
 	return (
-		<header className="border-b">
-			<div className="page-width flex items-center h-16 md:h-20">
+		<header data-hidden={hidden} className="site-header">
+			<div className="page-width flex items-center h-full">
 				<Link
 					to="/"
-					className="my-4 flex items-center gap-2 text-xl font-bold tracking-[-0.045em] md:my-0 md:text-2xl"
+					onFocus={show}
+					className="flex items-center gap-2 text-xl font-bold tracking-[-0.045em] md:text-2xl"
 				>
 					<svg
 						aria-hidden="true"
