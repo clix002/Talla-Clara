@@ -21,7 +21,7 @@ test("conserva filtros múltiples en la URL y permite limpiarlos", async ({
 	await expect(grid.locator('[data-slot="card"]')).toHaveCount(12);
 });
 
-test("carga la página siguiente al hacer scroll y conserva las tarjetas sin acciones", async ({
+test("carga la página siguiente al hacer scroll y permite abrir las tarjetas", async ({
 	page,
 }) => {
 	let release = () => {};
@@ -55,7 +55,7 @@ test("carga la página siguiente al hacer scroll y conserva las tarjetas sin acc
 	await expect(
 		page.getByRole("button", { name: "Cargar más productos" }),
 	).toHaveCount(0);
-	await expect(grid.locator("button,a")).toHaveCount(0);
+	await expect(grid.getByRole("link")).toHaveCount(20);
 	await expect(grid.getByText("Marrón", { exact: true })).toHaveCount(0);
 	await expect(page.getByRole("combobox")).toHaveCount(0);
 	await expect(
@@ -64,8 +64,10 @@ test("carga la página siguiente al hacer scroll y conserva las tarjetas sin acc
 	await expect(page.getByRole("heading", { name: "Productos" })).toHaveCount(0);
 	const url = page.url();
 	await grid.getByText("Polo gris jaspeado").click();
+	await expect(page).toHaveURL(/\/products\/05-upper$/);
+	await page.goBack();
 	await expect(page).toHaveURL(url);
-	await expect(page.getByRole("dialog")).toHaveCount(0);
+	await expect(grid.getByRole("link")).toHaveCount(20);
 	const clear = page.getByRole("button", { name: "Limpiar filtros" });
 	await expect(clear).toHaveCount(0);
 	await page.getByRole("searchbox").fill("polo azul");

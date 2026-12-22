@@ -23,6 +23,7 @@ export async function getProductList(
 		return {
 			...product,
 			imageUrl: productImageUrl(imageKey),
+			variantId: cheapest.id,
 			priceCents: cheapest.priceCents,
 			currency: cheapest.currency,
 			colors,

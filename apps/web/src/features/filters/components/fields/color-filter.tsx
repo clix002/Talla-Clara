@@ -4,6 +4,7 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "@talla-clara/ui/components/tooltip";
+import { cn } from "@talla-clara/ui/lib/utils";
 import { Check } from "lucide-react";
 import { LIGHT_COLOR_IDS } from "../../constants";
 import type { FilterFieldProps } from "../../types";
@@ -25,9 +26,10 @@ export function ColorFilter({ options, filters, onChange }: FilterFieldProps) {
 						>
 							{filters.colors?.includes(id) && (
 								<Check
-									className={
-										LIGHT_COLOR_IDS.has(id) ? "text-foreground" : "text-white"
-									}
+									className={cn(
+										"text-white",
+										LIGHT_COLOR_IDS.has(id) && "text-foreground",
+									)}
 								/>
 							)}
 						</Toggle>

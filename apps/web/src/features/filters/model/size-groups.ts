@@ -1,8 +1,8 @@
 import type { ProductFilters } from "@talla-clara/shared/schemas/products";
 import { sortBy } from "es-toolkit";
 import { isEmpty } from "es-toolkit/compat";
-import { sizeGroups } from "../size-config";
-import type { Size, SizeGroupConfig, SizeOptions } from "../types";
+import { type Size, type SizeGroupConfig, sizeGroups } from "@/lib/size-config";
+import type { SizeOptions } from "../types";
 
 export function getSizeGroups(options: SizeOptions, filters: ProductFilters) {
 	const selected = options.categories.filter(({ id }) =>

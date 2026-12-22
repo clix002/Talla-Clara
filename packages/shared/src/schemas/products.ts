@@ -94,17 +94,42 @@ export const productListQuerySchema = filters
 	.refine(validPriceRange, priceRangeError);
 
 const namedItem = z.object({ id: z.string(), name: z.string() });
+const variantId = z.int().positive();
+const colorSchema = namedItem.extend({ hex: z.string() });
+const sizeSchema = z.object({ id, system: z.string(), label: z.string() });
+
+export const productDetailParamsSchema = z.object({ productId: id });
+export const productDetailSchema = namedItem.extend({
+	description: z.string(),
+	imageUrl: z.url().nullable(),
+	category: namedItem,
+	modelId: id,
+	slot: z.enum(productSlots),
+	variants: z
+		.array(
+			z.object({
+				id: variantId,
+				color: colorSchema,
+				size: sizeSchema,
+				priceCents,
+				currency,
+				stock: z.int32().nonnegative(),
+			}),
+		)
+		.min(1),
+});
+export type ProductDetail = z.infer<typeof productDetailSchema>;
+
 export const productListSchema = z.object({
 	docs: z.array(
 		namedItem.extend({
 			imageUrl: z.url().nullable(),
 			category: namedItem,
+			variantId,
 			priceCents,
 			currency,
-			colors: z.array(namedItem.extend({ hex: z.string() })),
-			sizes: z.array(
-				z.object({ id: z.string(), system: z.string(), label: z.string() }),
-			),
+			colors: z.array(colorSchema),
+			sizes: z.array(sizeSchema),
 		}),
 	),
 	info: pageInfoSchema,
@@ -115,10 +140,8 @@ export const productOptionsSchema = z.object({
 	categories: z.array(
 		namedItem.extend({ count: z.int().nonnegative(), footwear: z.boolean() }),
 	),
-	colors: z.array(namedItem.extend({ hex: z.string() })),
-	sizes: z.array(
-		z.object({ id: z.string(), system: z.string(), label: z.string() }),
-	),
+	colors: z.array(colorSchema),
+	sizes: z.array(sizeSchema),
 	maxPriceCents: priceCents,
 });
 export type ProductOptions = z.infer<typeof productOptionsSchema>;
