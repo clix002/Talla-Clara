@@ -1,15 +1,11 @@
-import {
-	Card,
-	CardDescription,
-	CardTitle,
-} from "@talla-clara/ui/components/card";
+import { Card, CardTitle } from "@talla-clara/ui/components/card";
 import { ImageOff } from "lucide-react";
 import { formatPrice } from "@/utils/money";
 import type { Product } from "../types";
+import { ProductCardSkeleton } from "./product-card.skeleton";
 
 export function ProductCard({ product }: { product: Product }) {
-	const { name, imageUrl, colors, priceCents, currency } = product;
-	const colorNames = colors.map(({ name }) => name).join(", ");
+	const { name, imageUrl, priceCents, currency } = product;
 	const price = formatPrice(priceCents, currency);
 	return (
 		<Card className="gap-0 rounded-none py-0 ring-0">
@@ -20,17 +16,14 @@ export function ProductCard({ product }: { product: Product }) {
 					<ImageOff />
 				)}
 			</div>
-			<div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
-				<CardTitle className="text-sm font-semibold leading-snug tracking-[-.015em] md:text-[17px]">
-					{name}
-				</CardTitle>
-				<span className="whitespace-nowrap text-sm font-semibold md:text-base">
-					{price}
-				</span>
-			</div>
-			<CardDescription className="mt-1 text-xs md:text-sm">
-				{colorNames}
-			</CardDescription>
+			<CardTitle className="mt-3 text-sm font-medium leading-snug tracking-[-.015em] md:text-[17px]">
+				{name}
+			</CardTitle>
+			<span className="mt-auto pt-1.5 text-xl font-bold leading-tight tracking-tight tabular-nums md:text-2xl">
+				{price}
+			</span>
 		</Card>
 	);
 }
+
+ProductCard.Skeleton = ProductCardSkeleton;

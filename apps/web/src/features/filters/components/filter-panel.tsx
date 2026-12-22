@@ -1,6 +1,7 @@
 import { Accordion } from "@talla-clara/ui/components/accordion";
 import { productFilters } from "../config";
 import type { FilterFieldProps } from "../types";
+import { FilterPanelSkeleton } from "./filter-panel.skeleton";
 import { FilterSection } from "./filter-section";
 
 export function FilterPanel(props: FilterFieldProps) {
@@ -19,3 +20,5 @@ export function FilterPanel(props: FilterFieldProps) {
 		</section>
 	);
 }
+
+FilterPanel.Skeleton = FilterPanelSkeleton;
