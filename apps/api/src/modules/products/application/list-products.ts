@@ -2,7 +2,7 @@ import type { ProductList } from "@talla-clara/shared/schemas/products";
 import { uniqBy } from "es-toolkit";
 import type { PageQuery } from "@/db/pagination/paginate";
 import { listProducts } from "@/modules/products/infrastructure/repository";
-import { productImageUrl } from "@/modules/products/presentation/image-url";
+import { productAssetUrl } from "@/modules/products/presentation/asset-url";
 
 export async function getProductList(
 	params: PageQuery<"products">,
@@ -22,7 +22,8 @@ export async function getProductList(
 
 		return {
 			...product,
-			imageUrl: productImageUrl(imageKey),
+			imageUrl: productAssetUrl(imageKey),
+			variantId: cheapest.id,
 			priceCents: cheapest.priceCents,
 			currency: cheapest.currency,
 			colors,

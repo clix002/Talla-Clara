@@ -20,6 +20,7 @@ test("devuelve precios, imágenes y opciones sin duplicados", async ({
 		{
 			id: "1",
 			name: "Prueba 100%",
+			variantId: expect.any(Number),
 			imageUrl: "https://catalog-test.ufs.sh/f/polo.webp",
 			priceCents: 1000,
 			currency: "PEN",
@@ -58,6 +59,15 @@ test("pagina productos y calcula el precio solo con variantes coincidentes", asy
 			sizes: [{ id: "m" }],
 		},
 	]);
+	const detail = await (await request.get("/api/products/1")).json();
+	expect(detail.variants).toContainEqual(
+		expect.objectContaining({
+			id: first.docs[0].variantId,
+			color: expect.objectContaining({ id: "red" }),
+			size: expect.objectContaining({ id: "m" }),
+			priceCents: first.docs[0].priceCents,
+		}),
+	);
 	const second = await (await request.get(`${url}&page=2`)).json();
 	expect(second.info.page).toBe(2);
 	expect(second.info.hasPreviousPage).toBe(true);
