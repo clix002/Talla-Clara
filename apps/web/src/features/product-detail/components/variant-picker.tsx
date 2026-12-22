@@ -1,9 +1,8 @@
-import type { ProductDetail } from "@talla-clara/shared/schemas/products";
+import type { ProductVariant as Variant } from "@talla-clara/shared/schemas/products";
 import { Button } from "@talla-clara/ui/components/button";
 import { sortBy, uniqBy } from "es-toolkit";
 import { sizeGroups } from "@/lib/size-config";
 
-type Variant = ProductDetail["variants"][number];
 interface VariantPickerProps {
 	variants: Variant[];
 	selected: Variant;

@@ -26,6 +26,7 @@ export function findProductById(id: string) {
 		where: { id },
 		columns: { categoryId: false },
 		with: {
+			model: { columns: { collection: true, glbKey: true, zonesKey: true } },
 			category: true,
 			variants: {
 				columns: { id: true, priceCents: true, currency: true, stock: true },

@@ -4,7 +4,7 @@ import {
 	createProductSchema,
 	productSlots,
 } from "@talla-clara/shared/schemas/products";
-import { inArray } from "drizzle-orm";
+import { inArray, sql } from "drizzle-orm";
 import { isEqual, keyBy, uniqBy } from "es-toolkit";
 import { z } from "zod";
 import type { db } from "@/db";
@@ -41,6 +41,19 @@ export async function seedProducts(database: typeof db) {
 		import.meta.url,
 	);
 	const entries = manifest.parse(JSON.parse(await readFile(file, "utf8")));
+	const modelFile = new URL("./models.json", file);
+	const assets = z
+		.record(
+			z.string(),
+			z.object({ glbKey: z.string().min(1), zonesKey: z.string().min(1) }),
+		)
+		.parse(JSON.parse(await readFile(modelFile, "utf8")));
+	const modelRows = uniqBy(entries, (entry) => entry.model).map(
+		({ model: id, collection }) => {
+			if (!assets[id]) throw new Error(`Faltan archivos del modelo ${id}`);
+			return { id, collection, ...assets[id] };
+		},
+	);
 	const rows = entries.map(({ id, name, slot, model, imageKey }) => {
 		const item = inventory[id];
 		if (!item) throw new Error(`Faltan variantes para ${id}`);
@@ -85,15 +98,15 @@ export async function seedProducts(database: typeof db) {
 			.onConflictDoNothing({ target: sizes.id });
 		await tx
 			.insert(models)
-			.values(
-				uniqBy(entries, (e) => e.model).map(({ model: id, collection }) => ({
-					id,
-					collection,
-					glbKey: `vestidos/${id}.glb`,
-					zonesKey: `zonas/${id}.bin`,
-				})),
-			)
-			.onConflictDoNothing({ target: models.id });
+			.values(modelRows)
+			.onConflictDoUpdate({
+				target: models.id,
+				set: {
+					glbKey: sql`excluded.glb_key`,
+					zonesKey: sql`excluded.zones_key`,
+				},
+				setWhere: sql`${models.glbKey} = 'vestidos/' || ${models.id} || '.glb' and ${models.zonesKey} = 'zonas/' || ${models.id} || '.bin'`,
+			});
 		const expected = rows.map(({ variants: _, ...product }) => product);
 		await tx
 			.insert(products)

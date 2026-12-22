@@ -22,7 +22,7 @@ export function ProductDetailPage({ productId }: { productId: string }) {
 		<>
 			<SiteHeader />
 			<main className="page-width mx-auto max-w-[1550px] pb-14">
-				<div className="flex h-16 items-center md:h-20">
+				<div className="flex min-h-16 flex-wrap items-center gap-x-3 gap-y-1 py-3 text-sm md:gap-x-5 md:min-h-20">
 					{!isUndefined(initialVariantId) && history.canGoBack() ? (
 						<Button
 							variant="link"
@@ -41,6 +41,17 @@ export function ProductDetailPage({ productId }: { productId: string }) {
 							Volver a productos
 						</Link>
 					)}
+					{product && (
+						<p className="flex items-center gap-2 border-l pl-3 text-muted-foreground md:pl-5">
+							{product.model.collection === "women" ? "Mujer" : "Hombre"}
+							<span aria-hidden className="text-muted-foreground/60">
+								/
+							</span>
+							<span className="font-semibold text-foreground">
+								{product.category.name}
+							</span>
+						</p>
+					)}
 				</div>
 				{error && <RetryAlert message={error.message} onRetry={refetch} />}
 				{product === null && (
@@ -50,7 +61,7 @@ export function ProductDetailPage({ productId }: { productId: string }) {
 				)}
 				<div
 					aria-busy={isPending}
-					className="grid items-start gap-7 md:grid-cols-[1.1fr_1fr] md:gap-[5vw]"
+					className="grid items-start gap-7 md:grid-cols-[minmax(0,1.26fr)_minmax(0,1fr)] md:gap-[5vw]"
 				>
 					{isPending && <ProductInfo.Skeleton />}
 					{product && (

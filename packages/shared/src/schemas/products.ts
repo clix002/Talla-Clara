@@ -100,6 +100,11 @@ const sizeSchema = z.object({ id, system: z.string(), label: z.string() });
 
 export const productDetailParamsSchema = z.object({ productId: id });
 export const productDetailSchema = namedItem.extend({
+	model: z.object({
+		collection: z.enum(collections),
+		glbUrl: z.url(),
+		zonesUrl: z.url(),
+	}),
 	description: z.string(),
 	imageUrl: z.url().nullable(),
 	category: namedItem,
@@ -119,6 +124,7 @@ export const productDetailSchema = namedItem.extend({
 		.min(1),
 });
 export type ProductDetail = z.infer<typeof productDetailSchema>;
+export type ProductVariant = ProductDetail["variants"][number];
 
 export const productListSchema = z.object({
 	docs: z.array(
