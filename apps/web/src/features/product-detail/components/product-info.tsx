@@ -3,7 +3,7 @@ import { Button } from "@talla-clara/ui/components/button";
 import { cn } from "@talla-clara/ui/lib/utils";
 import { Link } from "@tanstack/react-router";
 import { CircleCheck } from "lucide-react";
-import { useState } from "react";
+import { FavoriteButton } from "@/features/favorites/favorite-button";
 import { ProductInfoSkeleton } from "@/features/product-detail/components/product-info.skeleton";
 import { ProductMedia } from "@/features/product-detail/components/product-media";
 import { VariantPicker } from "@/features/product-detail/components/variant-picker";
@@ -11,15 +11,16 @@ import { formatPrice } from "@/utils/money";
 
 interface ProductInfoProps {
 	product: ProductDetail;
-	initialVariantId?: number;
+	selectedId?: number;
+	onSelect: (id: number) => void;
 }
 
-export function ProductInfo({ product, initialVariantId }: ProductInfoProps) {
+export function ProductInfo({
+	product,
+	selectedId,
+	onSelect,
+}: ProductInfoProps) {
 	const { name, description, variants } = product;
-
-	const [selectedId, setSelectedId] = useState(
-		initialVariantId ?? variants[0].id,
-	);
 	const selected = variants.find(({ id }) => id === selectedId) ?? variants[0];
 	const { priceCents, currency, stock } = selected;
 	const inStock = stock > 0;
@@ -27,9 +28,18 @@ export function ProductInfo({ product, initialVariantId }: ProductInfoProps) {
 		<>
 			<ProductMedia key={product.id} product={product} variant={selected} />
 			<section className="min-w-0">
-				<h1 className="text-3xl font-bold tracking-[-0.04em] lg:text-[clamp(2.25rem,3.3vw,3rem)] lg:leading-tight">
-					{name}
-				</h1>
+				<div className="flex items-start justify-between gap-3">
+					<h1 className="text-3xl font-bold tracking-[-0.04em] lg:text-[clamp(2.25rem,3.3vw,3rem)] lg:leading-tight">
+						{name}
+					</h1>
+					<FavoriteButton
+						saved={product.isFavorite}
+						id={product.id}
+						name={name}
+						className="mt-1 size-11 border"
+					/>
+				</div>
+
 				<p
 					aria-live="polite"
 					className="mt-4 text-2xl font-bold tracking-tight tabular-nums lg:text-3xl"
@@ -44,7 +54,7 @@ export function ProductInfo({ product, initialVariantId }: ProductInfoProps) {
 				<VariantPicker
 					variants={variants}
 					selected={selected}
-					onSelect={setSelectedId}
+					onSelect={onSelect}
 				/>
 				<p
 					role="status"

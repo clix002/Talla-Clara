@@ -1,11 +1,9 @@
 import type { ProductVariant } from "@talla-clara/shared/schemas/product-detail.schema";
 import type { Product } from "@/features/products/types";
 
-export type FittingItem = Pick<
-	Product,
-	"id" | "modelId" | "slot" | "variantId"
-> &
-	Pick<ProductVariant, "color" | "size" | "priceCents" | "currency">;
+export type FittingItem = Pick<Product, "id" | "modelId" | "slot"> & {
+	variantId: ProductVariant["id"];
+} & Pick<ProductVariant, "color" | "size" | "priceCents" | "currency">;
 
 export interface Outfit {
 	anchor: FittingItem;
@@ -13,17 +11,9 @@ export interface Outfit {
 }
 
 export function toItem(product: Product): FittingItem {
-	const { id, modelId, slot, colors, sizes, priceCents, currency } = product;
-	return {
-		variantId: product.variantId,
-		id,
-		modelId,
-		slot,
-		color: colors[0],
-		size: sizes[0],
-		priceCents,
-		currency,
-	};
+	const { id, modelId, slot, defaultVariant } = product;
+	const { id: variantId, color, size, priceCents, currency } = defaultVariant;
+	return { id, modelId, slot, variantId, color, size, priceCents, currency };
 }
 
 export function initialOutfit(

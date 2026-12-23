@@ -17,6 +17,8 @@ try {
 	await admin.query(`CREATE DATABASE ${identifier} TEMPLATE template0`);
 	try {
 		process.env.POSTGRES_DB = database;
+		process.env.BETTER_AUTH_URL = "http://127.0.0.1:4179";
+		process.env.BETTER_AUTH_SECRET = randomUUID();
 		const { db } = await import("@/db/index");
 		try {
 			const result = await db.$client.query(
@@ -39,12 +41,21 @@ try {
 			);
 			assert.equal(inventory.rowCount, 0);
 			await db.$client.query("DELETE FROM products WHERE id = '05-upper'");
-			await seedProducts(db);
-			await seedProducts(db);
 			process.env.UPLOADTHING_APP_ID = "catalog-test";
+			process.env.ADMIN_EMAIL = "admin@example.test";
+			process.env.ADMIN_PASSWORD = "Admin-test-458!";
+			const { seed } = await import("@/db/seed");
+			await seed();
+			process.env.ADMIN_PASSWORD = "Changed-test-123!";
+			await seed();
 			const { app } = await import("@/app");
 			app.use("/*", serveStatic({ root: "../web/dist" }));
-			for (const path of ["/products/:productId", "/fitting-room"])
+			for (const path of [
+				"/products/:productId",
+				"/fitting-room",
+				"/favorites",
+				"/admin",
+			])
 				app.get(path, serveStatic({ path: "../web/dist/index.html" }));
 			const server = serve({
 				fetch: app.fetch,

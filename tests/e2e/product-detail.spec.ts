@@ -18,6 +18,17 @@ test("consulta las variantes reales y excluye productos sin variantes", async ({
 		],
 	});
 	expect(product).not.toHaveProperty("imageKey");
+	expect(product).not.toHaveProperty("categoryId");
+	expect(product.description).toEqual(expect.any(String));
+	expect(product.isFavorite).toBe(false);
+	expect(Object.keys(product.variants[0]).sort()).toEqual([
+		"color",
+		"currency",
+		"id",
+		"priceCents",
+		"size",
+		"stock",
+	]);
 	expect((await request.get("/api/products/0")).status()).toBe(404);
 });
 

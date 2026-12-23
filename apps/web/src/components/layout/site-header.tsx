@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { AccountMenu } from "@/features/auth/account-menu";
 import { useHideOnScroll } from "@/hooks/use-hide-on-scroll";
 
 export function SiteHeader() {
@@ -10,12 +11,12 @@ export function SiteHeader() {
 				<Link
 					onFocus={show}
 					to="/"
-					className="flex items-center gap-2 text-base sm:text-xl font-bold tracking-[-0.045em] md:text-2xl"
+					className="flex items-center gap-1.5 text-sm sm:text-xl font-bold tracking-[-0.045em] md:text-2xl"
 				>
 					<svg
 						aria-hidden="true"
 						viewBox="0 0 32 32"
-						className="size-7 text-brand md:size-8"
+						className="size-6 text-brand md:size-8"
 					>
 						<rect width="32" height="32" rx="6" fill="currentColor" />
 						<path
@@ -28,7 +29,7 @@ export function SiteHeader() {
 				</Link>
 				<nav
 					aria-label="Principal"
-					className="ml-auto flex h-full gap-3 text-xs sm:text-sm font-semibold sm:ml-14 sm:gap-9 sm:text-base"
+					className="ml-auto flex h-full gap-2 text-xs sm:text-sm font-semibold sm:ml-14 sm:gap-9 sm:text-base"
 				>
 					{(["/", "/fitting-room"] as const).map((to) => (
 						<Link
@@ -42,6 +43,7 @@ export function SiteHeader() {
 						</Link>
 					))}
 				</nav>
+				<AccountMenu />
 			</div>
 		</header>
 	);

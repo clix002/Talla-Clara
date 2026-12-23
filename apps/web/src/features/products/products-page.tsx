@@ -1,9 +1,9 @@
 import { Spinner } from "@talla-clara/ui/components/spinner";
 import { SiteHeader } from "@/components/layout/site-header";
+import { LoadMore } from "@/components/load-more";
 import { RetryAlert } from "@/components/retry-alert";
 import { FiltersLayout, useFilters } from "@/features/filters";
 import { useProductsQuery } from "@/features/products/api/use-products-query";
-import { LoadMoreProducts } from "@/features/products/components/load-more-products";
 import { ProductGrid } from "@/features/products/components/product-grid";
 
 function resultsMessage(loading: boolean, count: number) {
@@ -42,7 +42,7 @@ export function ProductsPage() {
 						{(isPending || products) && (
 							<ProductGrid products={products} onReset={resetFilters} />
 						)}
-						{canLoadMore && <LoadMoreProducts onLoad={fetchNextPage} />}
+						{canLoadMore && <LoadMore onLoad={fetchNextPage} />}
 						{isFetchingNextPage && (
 							<div role="status" className="flex justify-center py-6">
 								<Spinner

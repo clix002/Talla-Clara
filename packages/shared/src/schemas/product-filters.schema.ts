@@ -8,16 +8,16 @@ import { queryInteger } from "@talla-clara/shared/schemas/query.schema";
 import { isUndefined } from "es-toolkit";
 import { z } from "zod";
 
-const ids = z
+const filterIds = z
 	.array(id)
 	.transform((values) => (values.length ? values : undefined))
 	.optional();
-const filters = z.strictObject({
-	search: z.string().optional(),
+const apiFilters = z.strictObject({
+	search: z.string().trim().optional(),
 	collection: z.enum(collections).optional(),
-	categories: ids,
-	colors: ids,
-	sizes: ids,
+	categories: filterIds,
+	colors: filterIds,
+	sizes: filterIds,
 	minPriceCents: priceCents.optional(),
 	maxPriceCents: priceCents.optional(),
 });
@@ -25,39 +25,36 @@ const filters = z.strictObject({
 function validPriceRange({
 	minPriceCents: min,
 	maxPriceCents: max,
-}: z.output<typeof filters>) {
+}: z.output<typeof apiFilters>) {
 	return isUndefined(min) || isUndefined(max) || min <= max;
 }
 const priceRangeError = {
 	path: ["maxPriceCents"],
 	message: "El precio máximo debe ser igual o mayor al mínimo",
 };
-export const productFiltersSchema = filters.refine(
+
+export const productFiltersSchema = apiFilters.refine(
 	validPriceRange,
 	priceRangeError,
 );
+export type ProductFilters = z.output<typeof productFiltersSchema>;
 
-export type ProductFilters = z.input<typeof productFiltersSchema>;
-
-export const productsSearchSchema = productFiltersSchema.strip().catch({});
+export const productsSearchSchema = apiFilters
+	.extend({ search: z.string().optional() })
+	.strip()
+	.refine(validPriceRange, priceRangeError)
+	.catch({});
 export type ProductsSearch = z.infer<typeof productsSearchSchema>;
 
-export const productApiFiltersSchema = productFiltersSchema.safeExtend({
-	ids,
-	search: z.string().trim().optional(),
-});
-
-export const queryIds = z
+const queryList = z
 	.union([z.string().transform((value) => [value]), z.array(z.string())])
-	.optional()
-	.pipe(ids);
+	.optional();
+export const queryIds = queryList.pipe(filterIds);
 const queryPrice = queryInteger.optional();
 
-export const productListQuerySchema = filters
+export const productListQuerySchema = apiFilters
 	.extend({
 		...paginationSchema.shape,
-		search: productApiFiltersSchema.shape.search,
-		ids: queryIds,
 		categories: queryIds,
 		colors: queryIds,
 		sizes: queryIds,

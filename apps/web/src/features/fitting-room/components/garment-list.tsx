@@ -1,10 +1,10 @@
 import { Button } from "@talla-clara/ui/components/button";
 import { Spinner } from "@talla-clara/ui/components/spinner";
+import { LoadMore } from "@/components/load-more";
 import { RetryAlert } from "@/components/retry-alert";
 import { GarmentCard } from "@/features/fitting-room/components/garment-card";
 import { type FittingItem, toItem } from "@/features/fitting-room/outfit";
 import type { useProductsQuery } from "@/features/products/api/use-products-query";
-import { LoadMoreProducts } from "@/features/products/components/load-more-products";
 import { ProductCard } from "@/features/products/components/product-card";
 
 interface Props {
@@ -53,7 +53,7 @@ export function GarmentList({ results, items, onToggle, onReset }: Props) {
 					</Button>
 				</div>
 			)}
-			{canLoadMore && <LoadMoreProducts onLoad={fetchNextPage} />}
+			{canLoadMore && <LoadMore onLoad={fetchNextPage} />}
 			{isFetchingNextPage && (
 				<Spinner aria-label="Cargando más productos" className="mx-auto my-5" />
 			)}

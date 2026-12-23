@@ -20,8 +20,10 @@
 	"dependencies": {
 		"@hono/node-server": "2.1.13",
 		"@hono/zod-openapi": "1.6.4",
+		"@hono/zod-validator": "0.9.1",
 		"@scalar/hono-api-reference": "0.12.34",
 		"@talla-clara/shared": "workspace:*",
+		"better-auth": "1.7.31",
 		"drizzle-orm": "1.0.0-rc.6",
 		"es-toolkit": "1.54.0",
 		"hono": "catalog:",

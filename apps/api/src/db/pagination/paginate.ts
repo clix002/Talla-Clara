@@ -1,32 +1,31 @@
-import { buildFilters, type FilterModel } from "@/db/filters/registry";
-import { pageInfo, parsePage } from "@/db/pagination/page";
-import { fetchPage } from "@/db/pagination/query";
-import type { PageOptions, PageQuery, PageResult } from "@/db/pagination/types";
+import type {
+	Page,
+	Pagination,
+} from "@talla-clara/shared/schemas/pagination.schema";
+import { pageInfo } from "@/db/pagination/page";
+import { readTransaction, type Transaction } from "@/db/read-transaction";
 
-export type { PageQuery } from "@/db/pagination/types";
+export interface PageBounds {
+	limit: number;
+	offset: number;
+}
 
-export function paginate<
-	Model extends FilterModel,
-	const Options extends PageOptions<Model> = Record<never, never>,
->(
-	model: Model,
-	params: PageQuery<NoInfer<Model>>,
-	options?: Options,
-): Promise<PageResult<Model, Options>>;
-export async function paginate(
-	model: FilterModel,
-	{ page, pageSize, ...filters }: PageQuery<FilterModel>,
-	options: PageOptions<FilterModel> = {},
+interface PageQuery<Row> {
+	total: number;
+	findMany: (bounds: PageBounds) => PromiseLike<Row[]>;
+}
+
+export function createPaginator<Params extends Pagination, Row>(
+	query: (tx: Transaction, params: Params) => Promise<PageQuery<Row>>,
 ) {
-	const requestedPage = parsePage({ page, pageSize });
-	const where = buildFilters(model, filters);
-	const { items, total } = await fetchPage({
-		model,
-		where,
-		options,
-		limit: requestedPage.limit,
-		offset: requestedPage.offset,
-	});
-
-	return { items, pagination: pageInfo(requestedPage, total) };
+	return (params: Params): Promise<Page<Row>> =>
+		readTransaction(async (tx) => {
+			const { total, findMany } = await query(tx, params);
+			const info = pageInfo(params, total);
+			const docs = await findMany({
+				limit: info.pageSize,
+				offset: (info.page - 1) * info.pageSize,
+			});
+			return { docs, info };
+		});
 }

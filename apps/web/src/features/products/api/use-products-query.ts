@@ -1,27 +1,28 @@
-import type { ProductsSearch } from "@talla-clara/shared/schemas/product-filters.schema";
-import type { ProductList } from "@talla-clara/shared/schemas/product-list.schema";
-import {
-	type InfiniteData,
-	keepPreviousData,
-	useInfiniteQuery,
-} from "@tanstack/react-query";
+import type { ProductFilters } from "@talla-clara/shared/schemas/product-filters.schema";
+import { partialMatchKey, useInfiniteQuery } from "@tanstack/react-query";
+import { useAccount } from "@/features/auth/auth-provider";
 import { getProducts } from "@/features/products/api/get-products";
+import { infinitePageOptions, selectPageDocs } from "@/lib/infinite-pages";
 import { productKeys } from "@/lib/query-keys";
 
-function selectProducts({ pages }: InfiniteData<ProductList>) {
-	return pages.flatMap(({ docs }) => docs);
-}
-
-export function useProductsQuery(filters: ProductsSearch = {}) {
+export function useProductsQuery(filters: ProductFilters = {}) {
+	const { user, loading } = useAccount();
+	const userId = user?.id;
 	const query = useInfiniteQuery({
-		queryKey: productKeys.list(filters),
-		initialPageParam: 1,
+		enabled: !loading,
+		queryKey: productKeys.list({ filters, userId }),
+		...infinitePageOptions,
 		queryFn: ({ signal, pageParam }) =>
 			getProducts({ filters, page: pageParam, signal }),
-		getNextPageParam: ({ info }) =>
-			info.hasNextPage ? info.page + 1 : undefined,
-		select: selectProducts,
-		placeholderData: keepPreviousData,
+		placeholderData: (previous, previousQuery) => {
+			if (!previousQuery) return;
+			const sameUser = partialMatchKey(
+				previousQuery.queryKey,
+				productKeys.lists({ userId }),
+			);
+			if (sameUser) return previous;
+		},
+		select: selectPageDocs,
 	});
 
 	const canLoadMore =

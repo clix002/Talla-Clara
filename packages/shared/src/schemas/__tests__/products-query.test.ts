@@ -1,4 +1,7 @@
-import { productListQuerySchema } from "@talla-clara/shared/schemas/product-filters.schema";
+import {
+	productFiltersSchema,
+	productListQuerySchema,
+} from "@talla-clara/shared/schemas/product-filters.schema";
 import { expect, it } from "vitest";
 
 it("acepta los números del cliente y los parámetros de texto de la URL", () => {
@@ -15,4 +18,12 @@ it.each([
 	{ minPriceCents: "" },
 ])("rechaza parámetros inválidos %o", (query) => {
 	expect(productListQuerySchema.safeParse(query).success).toBe(false);
+});
+
+it("mantiene los favoritos fuera del contrato público", () => {
+	for (const schema of [productFiltersSchema, productListQuerySchema]) {
+		expect(schema.safeParse({ ids: ["p1"] }).success).toBe(false);
+		expect(schema.safeParse({ favoriteUserId: "u1" }).success).toBe(false);
+		expect(schema.parse({ categories: [] }).categories).toBeUndefined();
+	}
 });

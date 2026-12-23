@@ -9,6 +9,7 @@ import {
 	productOptionsQuerySchema,
 	productOptionsSchema,
 } from "@talla-clara/shared/schemas/product-options.schema";
+import { getViewerId } from "@/modules/auth/guards";
 import { getProductDetail } from "@/modules/products/application/get-product-detail";
 import { getProductList } from "@/modules/products/application/list-products";
 import { getProductOptions } from "@/modules/products/infrastructure/options";
@@ -21,7 +22,7 @@ const list = createRoute({
 	path: "/",
 	summary: "Listar productos",
 	description:
-		"Repite colors, sizes o categories para elegir varios valores. variantId identifica la variante de menor precio que cumple los filtros. En caso de empate se elige el ID más bajo. El precio mínimo, los colores y las tallas corresponden a las variantes que cumplen todos los filtros. Se excluyen los productos sin variantes.",
+		"Repite colors, sizes o categories para elegir varios valores. defaultVariant contiene la variante de menor precio que cumple los filtros. En caso de empate se elige el ID más bajo. El precio mínimo, los colores y las tallas corresponden a las variantes que cumplen todos los filtros. Se excluyen los productos sin variantes.",
 	tags: ["Productos"],
 	request: { query: productListQuerySchema },
 	responses: {
@@ -40,7 +41,14 @@ const list = createRoute({
 export const products = new OpenAPIHono()
 	.openapi(
 		list,
-		async (c) => c.json(await getProductList(c.req.valid("query")), 200),
+		async (c) =>
+			c.json(
+				await getProductList({
+					...c.req.valid("query"),
+					viewerId: await getViewerId(c),
+				}),
+				200,
+			),
 		(result, c) => {
 			if (!result.success)
 				return c.json({ error: result.error.issues[0].message }, 400);
@@ -88,7 +96,7 @@ export const products = new OpenAPIHono()
 		}),
 		async (c) => {
 			const { productId } = c.req.valid("param");
-			const product = await getProductDetail(productId);
+			const product = await getProductDetail(productId, await getViewerId(c));
 			if (!product) return c.json({ error: "Producto no encontrado" }, 404);
 			return c.json(product, 200);
 		},

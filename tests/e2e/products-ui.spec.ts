@@ -344,3 +344,27 @@ test("distingue el precio seleccionado de los extremos del slider", async ({
 	await price.click();
 	await expect(price).toHaveText(/S\/\s*1 – S\/\s*115/);
 });
+
+test("reemplaza la última página si el catálogo se reduce durante el scroll", async ({
+	page,
+}) => {
+	await page.route("**/api/products?page=2", async (route) => {
+		const response = await route.fetch({
+			url: new URL("/api/products?page=1", route.request().url()).href,
+		});
+		const { docs, info } = await response.json();
+		await route.fulfill({
+			json: {
+				docs: docs.slice(0, 10),
+				info: { ...info, total: 10, totalPages: 1, hasNextPage: false },
+			},
+		});
+	});
+	await page.goto("/");
+	const cards = page
+		.getByRole("region", { name: "Productos", exact: true })
+		.locator('[data-slot="card"]');
+	await expect(cards).toHaveCount(12);
+	await page.keyboard.press("End");
+	await expect(cards).toHaveCount(10);
+});

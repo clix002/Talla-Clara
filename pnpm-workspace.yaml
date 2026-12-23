@@ -9,7 +9,6 @@ minimumReleaseAgeExclude:
   - "@scalar/hono-api-reference@0.12.34"
   - "@scalar/schemas@0.25.0"
   - "@scalar/types@0.37.0"
-  - react-hook-form@7.94.0
 
 allowBuilds:
   esbuild: true

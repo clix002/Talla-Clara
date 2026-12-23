@@ -1,17 +1,22 @@
 import type { ProductList } from "@talla-clara/shared/schemas/product-list.schema";
 import { uniqBy } from "es-toolkit";
-import type { PageQuery } from "@/db/pagination/paginate";
-import { listProducts } from "@/modules/products/infrastructure/repository";
+import { paginate } from "@/db/pagination/registry";
+import type { ProductPage } from "@/modules/products/infrastructure/repository";
 import {
 	productAssetUrl,
 	productImageUrls,
 } from "@/modules/products/presentation/asset-url";
 
 export async function getProductList(
-	params: PageQuery<"products">,
+	params: ProductPage,
 ): Promise<ProductList> {
-	const { items: products, pagination: info } = await listProducts(params);
+	return toProductList(await paginate.products(params));
+}
 
+export function toProductList({
+	docs: products,
+	info,
+}: Awaited<ReturnType<typeof paginate.products>>): ProductList {
 	const docs = products.map(({ imageKey, images, variants, ...product }) => {
 		const [cheapest] = variants;
 		const imageUrls = productImageUrls(images);
@@ -28,9 +33,7 @@ export async function getProductList(
 			...product,
 			images: imageUrls,
 			imageUrl: imageUrls[cheapest.color.id] ?? productAssetUrl(imageKey),
-			variantId: cheapest.id,
-			priceCents: cheapest.priceCents,
-			currency: cheapest.currency,
+			defaultVariant: cheapest,
 			colors,
 			sizes,
 		};

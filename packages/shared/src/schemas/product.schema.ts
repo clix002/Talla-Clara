@@ -15,9 +15,19 @@ export const sizeSchema = z.object({
 export type ProductSize = z.infer<typeof sizeSchema>;
 
 export const productSchema = namedItem.extend({
+	isFavorite: z.boolean(),
 	imageUrl: z.url().nullable(),
 	images: z.record(id, z.url().nullable()).default({}),
 	category: namedItem,
 	modelId: id,
 	slot: z.enum(productSlots),
+});
+
+export const productVariantSchema = z.object({
+	id: variantId,
+	color: colorSchema,
+	size: sizeSchema,
+	priceCents,
+	currency,
+	stock: z.int32().nonnegative(),
 });
