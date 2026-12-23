@@ -24,6 +24,7 @@ test("devuelve precios, imágenes y opciones sin duplicados", async ({
 			modelId: "a",
 			slot: "upper",
 			imageUrl: "https://catalog-test.ufs.sh/f/polo.webp",
+			images: {},
 			priceCents: 1000,
 			currency: "PEN",
 			category: { id: "fixtures", name: "Pruebas" },

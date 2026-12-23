@@ -9,16 +9,19 @@ const Viewer = lazy(
 );
 
 export function ModelPreview(props: ProductViewerProps) {
-	const { product } = props;
+	const { product, garments } = props;
+	const selected = garments.find(({ slot }) => slot === product.slot);
+	const imageUrl =
+		(selected && product.images[selected.color.id]) ?? product.imageUrl;
 	return (
 		<ErrorBoundary
 			key={product.modelId}
 			fallbackRender={({ resetErrorBoundary }) => (
 				<div className="flex h-full flex-col items-center justify-center gap-4 px-5 pt-16">
-					{product.imageUrl && (
+					{imageUrl && (
 						<img
 							className="min-h-0 max-h-[50%] rounded-xl object-contain"
-							src={product.imageUrl}
+							src={imageUrl}
 							alt={product.name}
 						/>
 					)}

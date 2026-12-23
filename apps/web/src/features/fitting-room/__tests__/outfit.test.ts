@@ -6,6 +6,7 @@ import {
 
 const shirt: FittingItem = {
 	id: "shirt",
+	variantId: 1,
 	modelId: "model-a",
 	slot: "upper",
 	priceCents: 9000,
@@ -31,4 +32,14 @@ it("sustituye la prenda de la misma zona y nunca mezcla maniquíes", () => {
 		slot: "footwear",
 	} as const;
 	expect(toggleGarment(next, shoes)).toEqual({ anchor: shoes, items: [shoes] });
+});
+
+it("cambia el color sin quitar la prenda ni modificar la talla", () => {
+	const outfit = toggleGarment(undefined, shirt);
+	const wine = {
+		...shirt,
+		variantId: 2,
+		color: { id: "wine", name: "Vino", hex: "#7e2c3e" },
+	};
+	expect(toggleGarment(outfit, wine).items).toEqual([wine]);
 });

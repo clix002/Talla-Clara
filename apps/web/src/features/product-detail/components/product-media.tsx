@@ -25,10 +25,12 @@ interface MediaProps {
 }
 export function ProductMedia({ product, variant }: MediaProps) {
 	const [onModel, setOnModel] = useState(false);
-	const [photo, setPhoto] = useState<"pending" | "ready" | "failed">("pending");
+	const [photoLoaded, setPhotoLoaded] = useState(false);
+	const [failedUrl, setFailedUrl] = useState<string>();
 	const container = useRef<HTMLElement>(null);
-	const { imageUrl, name } = product;
-	const prepareModel = onModel || !imageUrl || photo !== "pending";
+	const { name } = product;
+	const imageUrl = product.images[variant.color.id] ?? product.imageUrl;
+	const prepareModel = onModel || !imageUrl || photoLoaded;
 	function toggleFullscreen() {
 		if (document.fullscreenElement) return document.exitFullscreen();
 		return container.current?.requestFullscreen();
@@ -92,14 +94,18 @@ export function ProductMedia({ product, variant }: MediaProps) {
 				hidden={onModel}
 				className="grid [&[hidden]]:hidden size-full place-items-center px-5 pt-16 pb-8"
 			>
-				{imageUrl && photo !== "failed" ? (
+				{imageUrl && failedUrl !== imageUrl ? (
 					<img
-						className="absolute inset-x-[5%] top-[14%] h-[78%] w-[90%] object-contain mix-blend-multiply"
+						className="absolute inset-x-[5%] top-[14%] h-[78%] w-[90%] object-contain"
 						src={imageUrl}
+						key={imageUrl}
 						alt={name}
 						fetchPriority="high"
-						onLoad={() => setPhoto("ready")}
-						onError={() => setPhoto("failed")}
+						onLoad={() => setPhotoLoaded(true)}
+						onError={() => {
+							setFailedUrl(imageUrl);
+							setPhotoLoaded(true);
+						}}
 					/>
 				) : (
 					<ImageOff

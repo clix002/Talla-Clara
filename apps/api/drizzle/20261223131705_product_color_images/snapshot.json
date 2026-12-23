@@ -1,0 +1,162 @@
+{
+	"type": "diff",
+	"version": "10",
+	"dialect": "postgres",
+	"id": "4411cc6f-93c9-4f56-ac76-59282e2dee9b",
+	"prevIds": ["a297fae0-0fcc-43fc-ae8a-1cc0a413821b"],
+	"footprints": [
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "product_images"],
+			"writes": [
+				"s|tbl|public.product_images",
+				"n|tbl|public.product_images",
+				"e|tbl|public.product_images",
+				"n|rel|public.product_images",
+				"n|type|public.product_images",
+				"n|rel|public.product_images_pkey"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "product_images"],
+			"writes": [
+				"s|fk|public.product_images.product_images_product_id_products_id_fkey",
+				"n|fk|public.product_images.product_images_product_id_products_id_fkey",
+				"e|fk|public.product_images.product_images_product_id_products_id_fkey",
+				"n|con|public.product_images.product_images_product_id_products_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.product_images",
+				"n|sch|public",
+				"n|tbl|public.products",
+				"n|sch|public",
+				"n|col|public.product_images.product_id",
+				"n|col|public.products.id",
+				"e|uniqueness|public.products.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "product_images"],
+			"writes": [
+				"s|fk|public.product_images.product_images_color_id_colors_id_fkey",
+				"n|fk|public.product_images.product_images_color_id_colors_id_fkey",
+				"e|fk|public.product_images.product_images_color_id_colors_id_fkey",
+				"n|con|public.product_images.product_images_color_id_colors_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.product_images",
+				"n|sch|public",
+				"n|tbl|public.colors",
+				"n|sch|public",
+				"n|col|public.product_images.color_id",
+				"n|col|public.colors.id",
+				"e|uniqueness|public.colors.id"
+			]
+		}
+	],
+	"deltas": [
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"name": "product_images",
+				"isRlsEnabled": false,
+				"entityType": "tables"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "product_images",
+				"name": "product_id",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "product_images",
+				"name": "color_id",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "product_images",
+				"name": "image_key",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "product_images",
+				"name": "product_images_product_id_products_id_fkey",
+				"nameExplicit": false,
+				"columns": ["product_id"],
+				"schemaTo": "public",
+				"tableTo": "products",
+				"columnsTo": ["id"],
+				"onUpdate": "NO ACTION",
+				"onDelete": "CASCADE",
+				"entityType": "fks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "product_images",
+				"name": "product_images_color_id_colors_id_fkey",
+				"nameExplicit": false,
+				"columns": ["color_id"],
+				"schemaTo": "public",
+				"tableTo": "colors",
+				"columnsTo": ["id"],
+				"onUpdate": "NO ACTION",
+				"onDelete": "NO ACTION",
+				"entityType": "fks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "product_images",
+				"name": "product_images_pkey",
+				"columns": ["product_id", "color_id"],
+				"nameExplicit": false,
+				"entityType": "pks"
+			}
+		}
+	]
+}

@@ -40,7 +40,7 @@ export function GarmentList({ results, items, onToggle, onReset }: Props) {
 							product={product}
 							item={item}
 							active={!!selected}
-							onToggle={() => onToggle(item)}
+							onToggle={onToggle}
 						/>
 					);
 				})}

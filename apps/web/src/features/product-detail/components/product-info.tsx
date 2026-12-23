@@ -69,6 +69,7 @@ export function ProductInfo({ product, initialVariantId }: ProductInfoProps) {
 						search={{}}
 						state={{
 							fittingItem: {
+								variantId: selected.id,
 								id: product.id,
 								modelId: product.modelId,
 								slot: product.slot,

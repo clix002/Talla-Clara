@@ -92,6 +92,7 @@ export const productListQuerySchema = filters
 	})
 	.refine(validPriceRange, priceRangeError);
 
+const productImagesSchema = z.record(id, z.url().nullable()).default({});
 const namedItem = z.object({ id: z.string(), name: z.string() });
 const variantId = z.int().positive();
 const colorSchema = namedItem.extend({ hex: z.string() });
@@ -106,6 +107,7 @@ export const productDetailSchema = namedItem.extend({
 	}),
 	description: z.string(),
 	imageUrl: z.url().nullable(),
+	images: productImagesSchema,
 	category: namedItem,
 	modelId: id,
 	slot: z.enum(productSlots),
@@ -129,6 +131,7 @@ export const productListSchema = z.object({
 	docs: z.array(
 		namedItem.extend({
 			imageUrl: z.url().nullable(),
+			images: productImagesSchema,
 			category: namedItem,
 			modelId: id,
 			slot: z.enum(productSlots),

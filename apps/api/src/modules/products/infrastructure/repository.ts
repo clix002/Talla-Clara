@@ -17,6 +17,7 @@ export function listProducts(params: PageQuery<"products"> = {}) {
 		},
 		with: {
 			category: true,
+			images: { columns: { colorId: true, imageKey: true } },
 			variants: {
 				where: where ?? EmptyFilter,
 				columns: { id: true, priceCents: true, currency: true },
@@ -34,6 +35,7 @@ export function findProductById(id: string) {
 		with: {
 			model: { columns: { collection: true, glbKey: true, zonesKey: true } },
 			category: true,
+			images: { columns: { colorId: true, imageKey: true } },
 			variants: {
 				columns: { id: true, priceCents: true, currency: true, stock: true },
 				with: { color: true, size: true },

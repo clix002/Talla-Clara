@@ -142,7 +142,7 @@ test("mantiene disponible la foto y permite volver si falla WebGL", async ({
 	await media.getByRole("button", { name: "Prenda", exact: true }).click();
 	await expect(media.getByRole("alert")).toHaveCount(0);
 	await expect(
-		page.getByRole("heading", { name: "Pantalón azul de rayas" }),
+		page.getByRole("heading", { name: "Pantalón de rayas" }),
 	).toBeVisible();
 });
 
@@ -162,9 +162,7 @@ test("abre el probador con la talla elegida, añade prendas compatibles y cambia
 		.getByRole("button", { name: /Probar Bermuda cargo/ })
 		.press("Enter");
 	await expect(page.getByText("2 productos en uso")).toBeVisible();
-	await page
-		.getByRole("button", { name: /Probar Zapatillas blancas y naranjas/ })
-		.click();
+	await page.getByRole("button", { name: /Probar Zapatillas bicolor/ }).click();
 	await expect(page.getByText("3 productos en uso")).toBeVisible();
 	await page.getByRole("button", { name: /Quitar Bermuda cargo/ }).click();
 	await page.getByRole("button", { name: /Probar Jean recto/ }).click();
@@ -281,4 +279,29 @@ test("muestra el indicador mientras se descarga el maniquí", async ({
 	}
 	await expect(page.locator("canvas")).toBeVisible({ timeout: 15000 });
 	await expect(loader).toHaveCount(0);
+});
+
+test("mantiene la talla al cambiar el color en detalle y probador", async ({
+	page,
+}) => {
+	await page.goto("/products/08-upper");
+	await page.getByRole("button", { name: "L", exact: true }).click();
+	await page.getByRole("button", { name: "Vino", exact: true }).click();
+	await expect(
+		page.getByRole("button", { name: "L", exact: true }),
+	).toHaveAttribute("aria-pressed", "true");
+	await page.getByRole("link", { name: "Abrir en el probador" }).click();
+	await expect(
+		page.getByRole("button", {
+			name: /Quitar Saco con chaleco.*Vino, talla L/,
+		}),
+	).toBeVisible();
+	const colors = page.getByRole("group", { name: /Color de Saco con chaleco/ });
+	await colors.getByRole("button", { name: "Camel" }).click();
+	await expect(
+		page.getByRole("button", {
+			name: /Quitar Saco con chaleco.*Camel, talla L/,
+		}),
+	).toBeVisible();
+	await expect(page.getByText("1 producto en uso")).toBeVisible();
 });

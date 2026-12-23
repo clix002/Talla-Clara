@@ -6,6 +6,7 @@ import {
 	CardTitle,
 } from "@talla-clara/ui/components/card";
 import { Check, Minus, Plus } from "lucide-react";
+import { GarmentColors } from "@/features/fitting-room/components/garment-colors";
 import type { FittingItem } from "@/features/fitting-room/outfit";
 import { ProductImage } from "@/features/products/components/product-image";
 import type { Product } from "@/features/products/types";
@@ -15,7 +16,7 @@ interface Props {
 	product: Product;
 	item: FittingItem;
 	active: boolean;
-	onToggle: () => void;
+	onToggle: (item: FittingItem) => void;
 }
 
 export function GarmentCard({ product, item, active, onToggle }: Props) {
@@ -24,7 +25,7 @@ export function GarmentCard({ product, item, active, onToggle }: Props) {
 		<Card className="relative min-w-0 gap-2 overflow-visible rounded-none py-0 ring-0">
 			<div className="relative grid aspect-square place-items-center overflow-hidden rounded-2xl bg-muted">
 				<ProductImage
-					imageUrl={product.imageUrl}
+					imageUrl={product.images[item.color.id] ?? product.imageUrl}
 					className="motion-safe:transition-transform motion-safe:group-hover/card:scale-[1.025]"
 				/>
 				{active && (
@@ -47,12 +48,13 @@ export function GarmentCard({ product, item, active, onToggle }: Props) {
 				type="button"
 				variant="ghost"
 				aria-pressed={active}
-				onClick={onToggle}
+				onClick={() => onToggle(item)}
 				aria-label={`${active ? "Quitar" : "Probar"} ${product.name}, ${item.color.name}, talla ${item.size.label}`}
 				className="absolute inset-0 size-full items-start justify-end rounded-2xl p-2 hover:bg-transparent sm:p-3"
 			>
 				<Icon className="size-8 rounded-full bg-white p-1.5 shadow-xs sm:size-9 sm:p-2" />
 			</Button>
+			{active && <GarmentColors item={item} onChange={onToggle} />}
 		</Card>
 	);
 }

@@ -122,3 +122,39 @@ test("reintenta el detalle de calzado en móvil y muestra una variante agotada",
 		await page.evaluate(() => document.documentElement.scrollWidth),
 	).toBeLessThanOrEqual(390);
 });
+
+test("cada talla de los ternos y la bomber tiene cinco colores únicos", async ({
+	request,
+}) => {
+	for (const [id, original, count] of [
+		["07-upper", "gray", 3],
+		["07-lower", "gray", 3],
+		["08-upper", "navy", 4],
+		["08-lower", "navy", 4],
+		["09-upper", "olive", 4],
+	] as const) {
+		const response = await request.get(`/api/products/${id}`);
+		const { variants, images } = await response.json();
+		expect(new Set(Object.values(images)).size).toBe(5);
+		expect(variants).toHaveLength(count * 5);
+		expect(variants[0].color.id).toBe(original);
+		const bySize = new Map<string, Set<string>>();
+		for (const variant of variants) {
+			expect(images[variant.color.id]).toMatch(/^https:/);
+			const colors = bySize.get(variant.size.id) ?? new Set<string>();
+			colors.add(variant.color.id);
+			bySize.set(variant.size.id, colors);
+		}
+		expect(bySize.size).toBe(count);
+		for (const colors of bySize.values())
+			expect(colors).toEqual(
+				new Set([
+					"black",
+					"navy",
+					"wine",
+					"camel",
+					original === "olive" ? "olive" : "gray",
+				]),
+			);
+	}
+});

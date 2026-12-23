@@ -1,6 +1,7 @@
 import type { ProductVariant as Variant } from "@talla-clara/shared/schemas/products";
 import { Button } from "@talla-clara/ui/components/button";
 import { sortBy, uniqBy } from "es-toolkit";
+import { ColorSwatches } from "@/features/products/components/color-swatches";
 import { sizeGroups } from "@/lib/size-config";
 
 interface VariantPickerProps {
@@ -39,24 +40,11 @@ export function VariantPicker({
 						{selected.color.name}
 					</span>
 				</legend>
-				<div className="flex flex-wrap gap-3">
-					{colors.map((variant) => (
-						<Button
-							key={variant.color.id}
-							variant="outline"
-							size="icon"
-							aria-label={variant.color.name}
-							aria-pressed={variant.color.id === selected.color.id}
-							onClick={() => selectColor(variant)}
-							className="size-10 rounded-full p-1 aria-pressed:border-foreground aria-pressed:ring-1 aria-pressed:ring-foreground"
-						>
-							<span
-								className="size-full rounded-full border border-black/10"
-								style={{ backgroundColor: variant.color.hex }}
-							/>
-						</Button>
-					))}
-				</div>
+				<ColorSwatches
+					variants={colors}
+					selectedColorId={selected.color.id}
+					onSelect={selectColor}
+				/>
 			</fieldset>
 			<fieldset>
 				<legend className="mb-3 font-semibold">
