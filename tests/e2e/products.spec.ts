@@ -21,7 +21,10 @@ test("devuelve precios, imágenes y opciones sin duplicados", async ({
 			id: "1",
 			name: "Prueba 100%",
 			variantId: expect.any(Number),
+			modelId: "a",
+			slot: "upper",
 			imageUrl: "https://catalog-test.ufs.sh/f/polo.webp",
+			images: {},
 			priceCents: 1000,
 			currency: "PEN",
 			category: { id: "fixtures", name: "Pruebas" },
@@ -127,4 +130,27 @@ test("filtra por rango de precios y pagina por id", async ({ request }) => {
 		docs: [{ id: "1", priceCents: 2000 }],
 		info: { total: 2 },
 	});
+});
+
+test("la API devuelve las tallas de cada categoría y conserva la selección previa", async ({
+	request,
+}) => {
+	const groups = async (params: string) => {
+		const response = await request.get(`/api/products/options${params}`);
+		expect(response.ok()).toBe(true);
+		const { sizeGroups } = await response.json();
+		return sizeGroups.map((group: { sizes: { label: string }[] }) =>
+			group.sizes.map((size) => size.label),
+		);
+	};
+	expect(await groups("")).toEqual([["XS", "S", "M", "L", "XL"]]);
+	expect(await groups("?categories=shorts")).toEqual([["S", "M", "XL"]]);
+	expect(await groups("?categories=boots&sizes=m")).toEqual([
+		["M"],
+		["36", "37", "38", "39", "40"],
+	]);
+	expect(await groups("?categories=shorts&categories=boots")).toEqual([
+		["S", "M", "XL"],
+		["36", "37", "38", "39", "40"],
+	]);
 });

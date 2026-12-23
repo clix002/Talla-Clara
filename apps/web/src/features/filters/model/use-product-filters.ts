@@ -1,11 +1,16 @@
-import type { ProductsSearch } from "@talla-clara/shared/schemas/products";
+import type { ProductsSearch } from "@talla-clara/shared/schemas/product-filters.schema";
 import { getRouteApi } from "@tanstack/react-router";
+import { isUndefined, omitBy } from "es-toolkit";
+import { isEmpty } from "es-toolkit/compat";
 
-const route = getRouteApi("/");
+export type FilterPath = "/" | "/fitting-room";
 
-export function useProductFilters() {
+export function useProductFilters(path: FilterPath) {
+	const route = getRouteApi(path);
 	const filters = route.useSearch();
 	const navigate = route.useNavigate();
+	const { search, ...selected } = filters;
+	const hasFilters = !isEmpty(omitBy(selected, isUndefined));
 
 	function updateFilters(changes: ProductsSearch, replace = false) {
 		return navigate({
@@ -15,9 +20,13 @@ export function useProductFilters() {
 		});
 	}
 
-	function resetFilters() {
-		return navigate({ search: {} });
+	function clearFilters() {
+		return navigate({ search: { search }, resetScroll: false });
 	}
 
-	return { filters, updateFilters, resetFilters };
+	function resetFilters() {
+		return navigate({ search: {}, resetScroll: false });
+	}
+
+	return { filters, updateFilters, clearFilters, resetFilters, hasFilters };
 }

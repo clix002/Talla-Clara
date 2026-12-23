@@ -1,11 +1,11 @@
 import { useFrame, useThree } from "@react-three/fiber";
-import { productSlots } from "@talla-clara/shared/schemas/products";
+import { productSlots } from "@talla-clara/shared/schemas/product.schema";
 import { useLayoutEffect, useMemo } from "react";
 import { AnimationMixer } from "three";
-import { idleMotion, type Motion } from "../movements";
-import type { ProductViewerProps } from "../types";
-import { fabricMaterial } from "./fabric";
-import type { Model } from "./load-model";
+import { idleMotion, type Motion } from "@/features/product-viewer/movements";
+import { fabricMaterial } from "@/features/product-viewer/scene/fabric";
+import type { Model } from "@/features/product-viewer/scene/load-model";
+import type { ProductViewerProps } from "@/features/product-viewer/types";
 
 // Vertical midpoint in body heights, measured from the middle of the model.
 const framing = {
@@ -18,28 +18,38 @@ interface Props extends ProductViewerProps {
 	model: Model;
 	motion: Motion;
 }
-export function Mannequin({ model, product, variant, motion }: Props) {
+export function Mannequin({
+	model,
+	product,
+	garments,
+	fullBody,
+	motion,
+}: Props) {
 	const { scene, mesh, original, gray, animations, center, size } = model;
 	const invalidate = useThree((state) => state.invalidate);
 	const aspect = useThree(({ size }) => size.width / size.height);
 	const { offset, zoom } =
-		motion !== idleMotion ? { offset: 0, zoom: 1 } : framing[product.slot];
+		fullBody || motion !== idleMotion
+			? { offset: 0, zoom: 1 }
+			: framing[product.slot];
 	const scale = Math.min((2 * zoom) / size.y, (2 * aspect * zoom) / size.x);
 	const mixer = useMemo(() => new AnimationMixer(scene), [scene]);
 
 	useLayoutEffect(() => {
-		const fabric = fabricMaterial(original, { product, variant });
 		const materials = productSlots.map((slot) => {
-			if (slot === product.slot) return fabric;
-			return gray;
+			const garment = garments.find(
+				(item) => item.slot === slot && item.modelId === product.modelId,
+			);
+			return garment ? fabricMaterial(original, garment) : gray;
 		});
 		mesh.material = [original, ...materials];
 		invalidate();
 		return () => {
 			mesh.material = original;
-			if (fabric !== original) fabric.dispose();
+			for (const material of materials)
+				if (material !== original && material !== gray) material.dispose();
 		};
-	}, [mesh, original, gray, product, variant, invalidate]);
+	}, [mesh, original, gray, product.modelId, garments, invalidate]);
 
 	useLayoutEffect(() => {
 		const clip = animations.find((clip) => clip.name === motion);

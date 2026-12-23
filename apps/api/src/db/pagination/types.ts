@@ -1,4 +1,4 @@
-import type { PaginationInput } from "@talla-clara/shared/schemas/pagination";
+import type { PaginationInput } from "@talla-clara/shared/schemas/pagination.schema";
 import type {
 	BuildQueryResult,
 	DBQueryConfigRoot,

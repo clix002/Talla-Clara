@@ -1,3 +1,4 @@
+import type { ProductOptions } from "@talla-clara/shared/schemas/product-options.schema";
 import { Toggle } from "@talla-clara/ui/components/toggle";
 import {
 	Tooltip,
@@ -6,13 +7,14 @@ import {
 } from "@talla-clara/ui/components/tooltip";
 import { cn } from "@talla-clara/ui/lib/utils";
 import { Check } from "lucide-react";
-import { LIGHT_COLOR_IDS } from "../../constants";
-import type { FilterFieldProps } from "../../types";
-import { toggleSelection } from "../../utils/toggle-selection";
-export function ColorFilter({ options, filters, onChange }: FilterFieldProps) {
+import { LIGHT_COLOR_IDS } from "@/features/filters/constants";
+import { useFilters } from "@/features/filters/filters-provider";
+import { toggleSelection } from "@/features/filters/utils/toggle-selection";
+export function ColorFilter({ colors }: Pick<ProductOptions, "colors">) {
+	const { filters, updateFilters } = useFilters();
 	return (
 		<div className="grid grid-cols-5 gap-y-4 p-1">
-			{options.colors.map(({ id, name, hex }) => (
+			{colors.map(({ id, name, hex }) => (
 				<Tooltip key={id}>
 					<TooltipTrigger asChild>
 						<Toggle
@@ -21,7 +23,7 @@ export function ColorFilter({ options, filters, onChange }: FilterFieldProps) {
 							style={{ backgroundColor: hex }}
 							pressed={filters.colors?.includes(id) ?? false}
 							onPressedChange={() =>
-								onChange({ colors: toggleSelection(filters.colors, id) })
+								updateFilters({ colors: toggleSelection(filters.colors, id) })
 							}
 						>
 							{filters.colors?.includes(id) && (

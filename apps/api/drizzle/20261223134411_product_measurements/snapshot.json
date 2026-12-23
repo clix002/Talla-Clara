@@ -1,0 +1,178 @@
+{
+	"type": "diff",
+	"version": "10",
+	"dialect": "postgres",
+	"id": "50607bfe-9e74-4e52-87c4-8c6e3f262f1b",
+	"prevIds": ["0313525d-9394-41ed-b770-6f2c3f5fcd27"],
+	"footprints": [
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "product_measurements"],
+			"writes": [
+				"s|tbl|public.product_measurements",
+				"n|tbl|public.product_measurements",
+				"e|tbl|public.product_measurements",
+				"n|rel|public.product_measurements",
+				"n|type|public.product_measurements",
+				"n|rel|public.product_measurements_pkey"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "product_measurements"],
+			"writes": [
+				"s|fk|public.product_measurements.product_measurements_product_id_products_id_fkey",
+				"n|fk|public.product_measurements.product_measurements_product_id_products_id_fkey",
+				"e|fk|public.product_measurements.product_measurements_product_id_products_id_fkey",
+				"n|con|public.product_measurements.product_measurements_product_id_products_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.product_measurements",
+				"n|sch|public",
+				"n|tbl|public.products",
+				"n|sch|public",
+				"n|col|public.product_measurements.product_id",
+				"n|col|public.products.id",
+				"e|uniqueness|public.products.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "product_measurements"],
+			"writes": [
+				"s|fk|public.product_measurements.product_measurements_size_id_sizes_id_fkey",
+				"n|fk|public.product_measurements.product_measurements_size_id_sizes_id_fkey",
+				"e|fk|public.product_measurements.product_measurements_size_id_sizes_id_fkey",
+				"n|con|public.product_measurements.product_measurements_size_id_sizes_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.product_measurements",
+				"n|sch|public",
+				"n|tbl|public.sizes",
+				"n|sch|public",
+				"n|col|public.product_measurements.size_id",
+				"n|col|public.sizes.id",
+				"e|uniqueness|public.sizes.id"
+			]
+		}
+	],
+	"deltas": [
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"name": "product_measurements",
+				"isRlsEnabled": false,
+				"entityType": "tables"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "product_measurements",
+				"name": "product_id",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "product_measurements",
+				"name": "size_id",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "product_measurements",
+				"name": "centimeters",
+				"type": "jsonb",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "product_measurements",
+				"name": "is_example",
+				"type": "boolean",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": "false",
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "product_measurements",
+				"name": "product_measurements_product_id_products_id_fkey",
+				"nameExplicit": false,
+				"columns": ["product_id"],
+				"schemaTo": "public",
+				"tableTo": "products",
+				"columnsTo": ["id"],
+				"onUpdate": "NO ACTION",
+				"onDelete": "CASCADE",
+				"entityType": "fks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "product_measurements",
+				"name": "product_measurements_size_id_sizes_id_fkey",
+				"nameExplicit": false,
+				"columns": ["size_id"],
+				"schemaTo": "public",
+				"tableTo": "sizes",
+				"columnsTo": ["id"],
+				"onUpdate": "NO ACTION",
+				"onDelete": "NO ACTION",
+				"entityType": "fks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "product_measurements",
+				"name": "product_measurements_pkey",
+				"columns": ["product_id", "size_id"],
+				"nameExplicit": false,
+				"entityType": "pks"
+			}
+		}
+	]
+}

@@ -1,3 +1,7 @@
+import type {
+	ProductDetail,
+	ProductVariant,
+} from "@talla-clara/shared/schemas/product-detail.schema";
 import { Button } from "@talla-clara/ui/components/button";
 import { cn } from "@talla-clara/ui/lib/utils";
 import {
@@ -8,21 +12,26 @@ import {
 	Shirt,
 } from "lucide-react";
 import { useRef, useState } from "react";
-import {
-	ModelPreview,
-	type ProductViewerProps,
-} from "@/features/product-viewer";
+import { GarmentPhoto } from "@/features/product-detail/components/garment-photo";
+import { ModelPreview } from "@/features/product-viewer";
 
 const views = [
 	{ label: "Prenda", Icon: Shirt, model: false },
 	{ label: "En modelo", Icon: PersonStanding, model: true },
 ];
 
-export function ProductMedia({ product, variant }: ProductViewerProps) {
-	const [onModel, setOnModel] = useState(true);
-	const [imageFailed, setImageFailed] = useState(false);
+export interface MediaProps {
+	product: ProductDetail;
+	variant: ProductVariant;
+}
+export function ProductMedia({ product, variant }: MediaProps) {
+	const [onModel, setOnModel] = useState(false);
+	const [photoLoaded, setPhotoLoaded] = useState(false);
+	const [failedUrl, setFailedUrl] = useState<string>();
 	const container = useRef<HTMLElement>(null);
-	const { imageUrl, name } = product;
+
+	const imageUrl = product.images[variant.color.id] ?? product.imageUrl;
+	const prepareModel = onModel || !imageUrl || photoLoaded;
 	function toggleFullscreen() {
 		if (document.fullscreenElement) return document.exitFullscreen();
 		return container.current?.requestFullscreen();
@@ -67,17 +76,35 @@ export function ProductMedia({ product, variant }: ProductViewerProps) {
 					<Minimize className="hidden group-[:fullscreen]/media:block" />
 				</Button>
 			)}
-			{onModel && <ModelPreview product={product} variant={variant} />}
+			{prepareModel && (
+				<div hidden={!onModel} className="size-full">
+					<ModelPreview
+						active={onModel}
+						product={product}
+						garments={[
+							{
+								modelId: product.modelId,
+								slot: product.slot,
+								color: variant.color,
+							},
+						]}
+					/>
+				</div>
+			)}
 			<div
 				hidden={onModel}
-				className="grid [&[hidden]]:hidden size-full place-items-center px-5 pt-16 pb-8"
+				className="absolute inset-x-0 top-[4.75rem] bottom-14 grid place-items-center [container-type:size] [&[hidden]]:hidden"
 			>
-				{imageUrl && !imageFailed ? (
-					<img
-						className="absolute inset-x-[5%] top-[14%] h-[78%] w-[90%] object-contain mix-blend-multiply"
-						src={imageUrl}
-						alt={name}
-						onError={() => setImageFailed(true)}
+				{imageUrl && failedUrl !== imageUrl ? (
+					<GarmentPhoto
+						product={product}
+						variant={variant}
+						imageUrl={imageUrl}
+						onReady={() => setPhotoLoaded(true)}
+						onError={() => {
+							setFailedUrl(imageUrl);
+							setPhotoLoaded(true);
+						}}
 					/>
 				) : (
 					<ImageOff

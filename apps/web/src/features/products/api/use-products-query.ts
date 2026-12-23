@@ -1,14 +1,12 @@
-import type {
-	ProductList,
-	ProductsSearch,
-} from "@talla-clara/shared/schemas/products";
+import type { ProductsSearch } from "@talla-clara/shared/schemas/product-filters.schema";
+import type { ProductList } from "@talla-clara/shared/schemas/product-list.schema";
 import {
 	type InfiniteData,
 	keepPreviousData,
 	useInfiniteQuery,
 } from "@tanstack/react-query";
+import { getProducts } from "@/features/products/api/get-products";
 import { productKeys } from "@/lib/query-keys";
-import { getProducts } from "./get-products";
 
 function selectProducts({ pages }: InfiniteData<ProductList>) {
 	return pages.flatMap(({ docs }) => docs);

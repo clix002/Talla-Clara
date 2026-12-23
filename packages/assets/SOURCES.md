@@ -19,7 +19,7 @@ Cada personaje conserva su propia malla, esqueleto, texturas y animaciones.
 
 ## Catálogo y selección de prendas
 
-El [catálogo](catalogo/catalogo.json) contiene 18 productos. Las fotos WebP generadas con IA son ilustrativas. Cada producto identifica el personaje y la zona que le corresponde.
+El [catálogo](catalogo/catalogo.json) contiene 18 productos. Las 38 fotos WebP con fondo transparente son ilustrativas y se generaron con IA. Cada archivo se identifica por producto y color. Las tallas del mismo color comparten la foto. Cada producto identifica el personaje y la zona que le corresponde.
 
 - Al seleccionar una prenda se conserva su color y el resto de la ropa se muestra en gris opaco.
 - Puedes marcar varias prendas de una fila o ver el conjunto completo. Al cambiar de fila se carga el personaje correspondiente.

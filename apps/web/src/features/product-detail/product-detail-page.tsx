@@ -4,8 +4,8 @@ import { isUndefined } from "es-toolkit";
 import { ArrowLeft } from "lucide-react";
 import { SiteHeader } from "@/components/layout/site-header";
 import { RetryAlert } from "@/components/retry-alert";
-import { useProductQuery } from "./api/use-product-query";
-import { ProductInfo } from "./components/product-info";
+import { useProductQuery } from "@/features/product-detail/api/use-product-query";
+import { ProductInfo } from "@/features/product-detail/components/product-info";
 
 export function ProductDetailPage({ productId }: { productId: string }) {
 	const { history } = useRouter();

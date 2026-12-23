@@ -1,6 +1,6 @@
 import { createRoute } from "@tanstack/react-router";
 import { ProductDetailPage } from "@/features/product-detail/product-detail-page";
-import { rootRoute } from "./root";
+import { rootRoute } from "@/routes/root";
 
 declare module "@tanstack/react-router" {
 	interface HistoryState {

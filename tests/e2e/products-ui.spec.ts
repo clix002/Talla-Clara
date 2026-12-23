@@ -59,7 +59,7 @@ test("carga la página siguiente al hacer scroll y permite abrir las tarjetas", 
 	await expect(grid.getByText("Marrón", { exact: true })).toHaveCount(0);
 	await expect(page.getByRole("combobox")).toHaveCount(0);
 	await expect(
-		page.getByText(/Favoritos|Mis medidas|Probador|20 productos/),
+		page.getByText(/Favoritos|Mis medidas|20 productos/),
 	).toHaveCount(0);
 	await expect(page.getByRole("heading", { name: "Productos" })).toHaveCount(0);
 	const url = page.url();
@@ -75,7 +75,15 @@ test("carga la página siguiente al hacer scroll y permite abrir las tarjetas", 
 	await expect(clear).toHaveCount(0);
 	await page.getByRole("checkbox", { name: "Polos" }).click();
 	await expect(clear).toHaveCount(0);
-	await expect(page.getByRole("banner").getByText("Productos")).toHaveCount(0);
+	const nav = page.getByRole("navigation", { name: "Principal" });
+	await expect(nav.getByRole("link", { name: "Productos" })).toHaveAttribute(
+		"aria-current",
+		"page",
+	);
+	await expect(nav.getByRole("link", { name: "Probador" })).toHaveAttribute(
+		"href",
+		"/fitting-room",
+	);
 	await expect(
 		page.getByRole("heading", { name: "Filtros", exact: true }),
 	).toHaveCount(0);
@@ -93,7 +101,7 @@ test("filtra por talla de zapatillas desde el panel móvil", async ({
 	await panel.getByRole("checkbox", { name: "Zapatillas" }).click();
 	await panel.getByRole("button", { name: "36", exact: true }).click();
 	await panel.getByRole("button", { name: "Ver resultados" }).click();
-	await expect(page.getByText("Zapatillas urbanas blancas")).toBeVisible();
+	await expect(page.getByText("Zapatillas urbanas")).toBeVisible();
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
 		390,
 	);
@@ -171,7 +179,7 @@ test("descarta la búsqueda anterior aunque su respuesta llegue al final", async
 	await search.fill("polo");
 	await previous;
 	await search.fill("bomber");
-	const bomber = page.getByText("Casaca bomber oliva");
+	const bomber = page.getByText("Casaca bomber");
 	await expect(bomber).toBeVisible();
 	await expect(page.locator('[data-slot="card"]')).toHaveCount(1);
 	const late = page.waitForResponse("**/api/products?search=polo&*");
@@ -323,4 +331,16 @@ test("reserva el espacio de los filtros mientras llegan las opciones", async ({
 	await expect(page.locator('[data-slot="skeleton"]')).toHaveCount(0);
 	await page.setViewportSize({ width: 1280, height: 800 });
 	await expect(panel.getByRole("checkbox", { name: "Polos" })).toBeVisible();
+});
+
+test("distingue el precio seleccionado de los extremos del slider", async ({
+	page,
+}) => {
+	await page.goto("/?maxPriceCents=11500");
+	const price = page.getByRole("button", { name: /^Precio/ });
+	await expect(price).toHaveText(/Hasta S\/\s*115/);
+	await page.getByRole("slider", { name: "Precio mínimo" }).press("ArrowRight");
+	await expect(price).toHaveText(/S\/\s*1 – S\/\s*115/);
+	await price.click();
+	await expect(price).toHaveText(/S\/\s*1 – S\/\s*115/);
 });

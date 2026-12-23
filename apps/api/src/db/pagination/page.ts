@@ -1,7 +1,7 @@
 import {
 	type PaginationInput,
 	paginationSchema,
-} from "@talla-clara/shared/schemas/pagination";
+} from "@talla-clara/shared/schemas/pagination.schema";
 
 export function parsePage(input: PaginationInput) {
 	const { page, pageSize } = paginationSchema.parse(input);

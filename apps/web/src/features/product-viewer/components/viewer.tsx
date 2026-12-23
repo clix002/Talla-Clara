@@ -1,27 +1,30 @@
 import { OrbitControls } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
-
-import { Spinner } from "@talla-clara/ui/components/spinner";
 import { useState } from "react";
-import { useCameraControls } from "../hooks/use-camera-controls";
-import { useModel } from "../hooks/use-model";
-import { idleMotion, type Motion } from "../movements";
-import { Mannequin } from "../scene/mannequin";
-import type { ProductViewerProps } from "../types";
-import { ViewerControls } from "./viewer-controls";
+import { ModelLoader } from "@/features/product-viewer/components/model-loader";
+import { ViewerControls } from "@/features/product-viewer/components/viewer-controls";
+import { useCameraControls } from "@/features/product-viewer/hooks/use-camera-controls";
+import { useModel } from "@/features/product-viewer/hooks/use-model";
+import { idleMotion, type Motion } from "@/features/product-viewer/movements";
+import { Mannequin } from "@/features/product-viewer/scene/mannequin";
+import type { ProductViewerProps } from "@/features/product-viewer/types";
 
-export default function Viewer({ product, variant }: ProductViewerProps) {
+export default function Viewer({
+	product,
+	garments,
+	fullBody = false,
+	active = true,
+}: ProductViewerProps) {
 	const model = useModel(product.model);
 	const [motion, setMotion] = useState<Motion>(idleMotion);
 	const { controls, moveCamera } = useCameraControls();
+	if (!active) return null;
 
 	return (
 		<>
 			<div className="relative size-full overflow-hidden bg-[radial-gradient(ellipse_at_center,#eeeef4,#cccedb)]">
 				{!model ? (
-					<div className="grid h-full place-items-center">
-						<Spinner aria-label="Cargando maniquí" className="size-7" />
-					</div>
+					<ModelLoader />
 				) : (
 					<Canvas
 						aria-label="Maniquí 3D. Usa las flechas para girar, más y menos para acercar o alejar e Inicio para centrar."
@@ -48,10 +51,11 @@ export default function Viewer({ product, variant }: ProductViewerProps) {
 							position={[-3, 3, -3]}
 						/>
 						<Mannequin
+							fullBody={fullBody}
 							model={model}
 							motion={motion}
 							product={product}
-							variant={variant}
+							garments={garments}
 						/>
 						<OrbitControls
 							ref={controls}
@@ -66,6 +70,7 @@ export default function Viewer({ product, variant }: ProductViewerProps) {
 			</div>
 			{model && (
 				<ViewerControls
+					showZoom={fullBody}
 					motion={motion}
 					onMotion={setMotion}
 					onCamera={moveCamera}

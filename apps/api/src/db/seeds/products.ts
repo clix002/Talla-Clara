@@ -1,9 +1,9 @@
 import { readFile } from "node:fs/promises";
 import {
 	collections,
-	createProductSchema,
 	productSlots,
-} from "@talla-clara/shared/schemas/products";
+} from "@talla-clara/shared/schemas/product.schema";
+import { createProductSchema } from "@talla-clara/shared/schemas/product-create.schema";
 import { inArray, sql } from "drizzle-orm";
 import { isEqual, keyBy, uniqBy } from "es-toolkit";
 import { z } from "zod";
@@ -11,6 +11,8 @@ import type { db } from "@/db";
 import { categories } from "@/db/schemas/categories";
 import { colors } from "@/db/schemas/colors";
 import { models } from "@/db/schemas/models";
+import { productImages } from "@/db/schemas/product-images";
+import { productMeasurements } from "@/db/schemas/product-measurements";
 import { products } from "@/db/schemas/products";
 import { sizes } from "@/db/schemas/sizes";
 import { variants } from "@/db/schemas/variants";
@@ -20,7 +22,8 @@ import {
 	footwear,
 	inventory,
 	palette,
-} from "./inventory";
+} from "@/db/seeds/inventory";
+import { exampleMeasurements } from "@/db/seeds/measurements";
 
 const manifest = z
 	.array(
@@ -30,7 +33,7 @@ const manifest = z
 			model: z.string().min(1),
 			collection: z.enum(collections),
 			slot: z.enum(productSlots),
-			imageKey: z.string().min(1),
+			imageKeys: z.record(z.string(), z.string().min(1)),
 		}),
 	)
 	.min(1);
@@ -54,10 +57,15 @@ export async function seedProducts(database: typeof db) {
 			return { id, collection, ...assets[id] };
 		},
 	);
-	const rows = entries.map(({ id, name, slot, model, imageKey }) => {
+	const rows = entries.map(({ id, name, slot, model, imageKeys }) => {
 		const item = inventory[id];
 		if (!item) throw new Error(`Faltan variantes para ${id}`);
-		const [categoryId, colorId, price, labels] = item;
+		const [categoryId, colorIds, price, labels] = item;
+		if (
+			colorIds.some((color) => !imageKeys[color]) ||
+			Object.keys(imageKeys).length !== colorIds.length
+		)
+			throw new Error(`Fotos incompletas para ${id}`);
 		return createProductSchema.parse({
 			id,
 			name,
@@ -65,14 +73,16 @@ export async function seedProducts(database: typeof db) {
 			description: name,
 			modelId: model,
 			slot,
-			imageKey,
-			variants: labels.map((label) => ({
-				sizeId: label.toLowerCase(),
-				colorId,
-				priceCents: price * 100,
-				currency: "PEN",
-				stock: 10,
-			})),
+			imageKey: imageKeys[colorIds[0]],
+			variants: colorIds.flatMap((colorId) =>
+				labels.map((label) => ({
+					sizeId: label.toLowerCase(),
+					colorId,
+					priceCents: price * 100,
+					currency: "PEN",
+					stock: 10,
+				})),
+			),
 		});
 	});
 	await database.transaction(async (tx) => {
@@ -130,6 +140,25 @@ export async function seedProducts(database: typeof db) {
 				);
 			}
 		}
+		await tx
+			.insert(productImages)
+			.values(
+				entries.flatMap(({ id, imageKeys }) =>
+					Object.entries(imageKeys).map(([colorId, imageKey]) => ({
+						productId: id,
+						colorId,
+						imageKey,
+					})),
+				),
+			)
+			.onConflictDoUpdate({
+				target: [productImages.productId, productImages.colorId],
+				set: { imageKey: sql`excluded.image_key` },
+			});
+		await tx
+			.insert(productMeasurements)
+			.values(entries.flatMap(({ id }) => exampleMeasurements(id)))
+			.onConflictDoNothing();
 		await tx
 			.insert(variants)
 			.values(

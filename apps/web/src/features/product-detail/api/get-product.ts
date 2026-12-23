@@ -1,4 +1,4 @@
-import { productDetailSchema } from "@talla-clara/shared/schemas/products";
+import { productDetailSchema } from "@talla-clara/shared/schemas/product-detail.schema";
 import { client, withSignal } from "@/lib/api";
 
 export async function getProduct(productId: string, signal: AbortSignal) {

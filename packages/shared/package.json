@@ -3,10 +3,12 @@
 	"private": true,
 	"type": "module",
 	"exports": {
+		"./size-config": "./src/size-config.ts",
 		"./utils/nullable": "./src/utils/nullable.ts",
-		"./schemas/query": "./src/schemas/query.ts",
-		"./schemas/products": "./src/schemas/products.ts",
-		"./schemas/pagination": "./src/schemas/pagination.ts"
+		"./schemas/query.schema": "./src/schemas/query.schema.ts",
+		"./schemas/product.schema": "./src/schemas/product.schema.ts",
+		"./schemas/product-*.schema": "./src/schemas/product-*.schema.ts",
+		"./schemas/pagination.schema": "./src/schemas/pagination.schema.ts"
 	},
 	"scripts": {
 		"typecheck": "tsc --noEmit"

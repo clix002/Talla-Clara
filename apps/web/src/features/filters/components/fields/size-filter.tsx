@@ -1,13 +1,15 @@
+import type { ProductOptions } from "@talla-clara/shared/schemas/product-options.schema";
 import { Toggle } from "@talla-clara/ui/components/toggle";
-import { getSizeGroups } from "../../model/size-groups";
-import type { FilterFieldProps } from "../../types";
-import { toggleSelection } from "../../utils/toggle-selection";
+import { useFilters } from "@/features/filters/filters-provider";
 
-export function SizeFilter({ options, filters, onChange }: FilterFieldProps) {
-	const groups = getSizeGroups(options, filters);
+import { toggleSelection } from "@/features/filters/utils/toggle-selection";
+
+export function SizeFilter({ sizeGroups }: Pick<ProductOptions, "sizeGroups">) {
+	const { filters, updateFilters } = useFilters();
+
 	return (
 		<div className="grid gap-4">
-			{groups.map(({ system, title, sizes }) => (
+			{sizeGroups.map(({ system, title, sizes }) => (
 				<div key={system}>
 					{title && (
 						<p className="mb-2 text-sm text-muted-foreground">{title}</p>
@@ -20,7 +22,7 @@ export function SizeFilter({ options, filters, onChange }: FilterFieldProps) {
 								className="h-10 px-0 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
 								pressed={filters.sizes?.includes(id) ?? false}
 								onPressedChange={() =>
-									onChange({ sizes: toggleSelection(filters.sizes, id) })
+									updateFilters({ sizes: toggleSelection(filters.sizes, id) })
 								}
 							>
 								{label}

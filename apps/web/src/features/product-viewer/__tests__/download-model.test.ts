@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { downloadModel } from "../api/download-model";
+import { downloadModel } from "@/features/product-viewer/api/download-model";
 
 const source = {
 	collection: "men",

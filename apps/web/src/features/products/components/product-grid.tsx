@@ -1,8 +1,8 @@
 import { Button } from "@talla-clara/ui/components/button";
 import { range } from "es-toolkit";
 import { isEmpty } from "es-toolkit/compat";
-import type { Product } from "../types";
-import { ProductCard } from "./product-card";
+import { ProductCard } from "@/features/products/components/product-card";
+import type { Product } from "@/features/products/types";
 
 const placeholders = range(12).map((id) => <ProductCard.Skeleton key={id} />);
 

@@ -1,7 +1,5 @@
-import {
-	type ProductsSearch,
-	productListSchema,
-} from "@talla-clara/shared/schemas/products";
+import type { ProductsSearch } from "@talla-clara/shared/schemas/product-filters.schema";
+import { productListSchema } from "@talla-clara/shared/schemas/product-list.schema";
 import { client, withSignal } from "@/lib/api";
 
 interface ProductsRequest {

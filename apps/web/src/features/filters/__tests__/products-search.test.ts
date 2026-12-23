@@ -1,7 +1,7 @@
 import {
 	productListQuerySchema,
 	productsSearchSchema,
-} from "@talla-clara/shared/schemas/products";
+} from "@talla-clara/shared/schemas/product-filters.schema";
 import { expect, it } from "vitest";
 
 it("ignora ids en la URL sin perder filtros ni espacios al escribir", () => {

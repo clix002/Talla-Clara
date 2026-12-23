@@ -1,6 +1,6 @@
 import { BufferGeometry } from "three";
 import { expect, it } from "vitest";
-import { groupTriangles } from "../scene/zones";
+import { groupTriangles } from "@/features/product-viewer/scene/zones";
 
 it("agrupa piel, parte superior, inferior y calzado sin invertir triángulos", () => {
 	const geometry = new BufferGeometry();
