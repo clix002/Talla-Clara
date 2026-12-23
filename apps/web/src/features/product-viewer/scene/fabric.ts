@@ -1,4 +1,5 @@
 import { Color, type MeshStandardMaterial } from "three";
+import { trouserMaterial } from "@/features/product-viewer/scene/trouser-material";
 import type { Garment } from "@/features/product-viewer/types";
 
 // Only these fabrics have masks. The inventory swatch can differ from the texture.
@@ -34,6 +35,7 @@ export function fabricMaterial(
 	{ modelId, slot, color }: Garment,
 ) {
 	const fabric = fabrics.get(modelId);
+	if (slot === "lower" && !fabric) return trouserMaterial(original, modelId);
 	if (
 		!fabric ||
 		slot === "footwear" ||
