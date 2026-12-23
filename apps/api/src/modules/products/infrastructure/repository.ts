@@ -8,7 +8,13 @@ const variantOrder = { priceCents: "asc", id: "asc" } as const;
 export function listProducts(params: PageQuery<"products"> = {}) {
 	const where = variantFilters(params);
 	return paginate("products", params, {
-		columns: { id: true, name: true, imageKey: true },
+		columns: {
+			id: true,
+			name: true,
+			imageKey: true,
+			modelId: true,
+			slot: true,
+		},
 		with: {
 			category: true,
 			variants: {

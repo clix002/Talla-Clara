@@ -67,7 +67,6 @@ export type ProductFilters = z.input<typeof productFiltersSchema>;
 
 export const productsSearchSchema = productFiltersSchema.strip().catch({});
 export type ProductsSearch = z.infer<typeof productsSearchSchema>;
-export type ChangeSearch = (changes: ProductsSearch, replace?: boolean) => void;
 
 export const productApiFiltersSchema = productFiltersSchema.safeExtend({
 	ids,
@@ -131,6 +130,8 @@ export const productListSchema = z.object({
 		namedItem.extend({
 			imageUrl: z.url().nullable(),
 			category: namedItem,
+			modelId: id,
+			slot: z.enum(productSlots),
 			variantId,
 			priceCents,
 			currency,

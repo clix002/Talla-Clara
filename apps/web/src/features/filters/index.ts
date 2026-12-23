@@ -1,2 +1,5 @@
-export { FiltersLayout } from "./filters-layout";
-export { useProductFilters } from "./model/use-product-filters";
+export { FiltersLayout } from "@/features/filters/filters-layout";
+export {
+	FiltersProvider,
+	useFilters,
+} from "@/features/filters/filters-provider";

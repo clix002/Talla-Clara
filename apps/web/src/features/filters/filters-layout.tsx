@@ -1,40 +1,46 @@
 import { TooltipProvider } from "@talla-clara/ui/components/tooltip";
 import type { ReactNode } from "react";
 import { RetryAlert } from "@/components/retry-alert";
-import { useProductOptionsQuery } from "./api/use-product-options-query";
-import { FilterPanel } from "./components/filter-panel";
-import { MobileFilters } from "./components/mobile-filters";
-import { SearchToolbar } from "./components/search-toolbar";
-import type { FilterControls } from "./types";
+import { useProductOptionsQuery } from "@/features/filters/api/use-product-options-query";
+import { FilterMenu } from "@/features/filters/components/filter-menu";
+import { FilterPanel } from "@/features/filters/components/filter-panel";
+import { SearchToolbar } from "@/features/filters/components/search-toolbar";
 
-interface FiltersLayoutProps extends FilterControls {
+interface FiltersLayoutProps {
 	children: ReactNode;
+	compact?: boolean;
 }
 
 export function FiltersLayout({
-	filters,
-	onChange,
 	children,
+	compact = false,
 }: FiltersLayoutProps) {
 	const options = useProductOptionsQuery();
 	const panel = options.data && (
-		<FilterPanel options={options.data} filters={filters} onChange={onChange} />
+		<FilterPanel compact={compact} options={options.data} />
 	);
 	return (
 		<TooltipProvider>
-			<div className="grid grid-cols-1 lg:grid-cols-[clamp(13rem,17vw,18rem)_minmax(0,1fr)] lg:gap-x-[clamp(2rem,3vw,3.5rem)]">
-				<aside className="sticky-controls hidden max-h-[calc(100dvh-var(--header-offset))] self-start overflow-y-auto px-1 pb-4 lg:block [scrollbar-width:thin]">
-					{options.isPending ? <FilterPanel.Skeleton /> : panel}
-				</aside>
+			<div
+				className={
+					compact
+						? undefined
+						: "grid grid-cols-1 lg:grid-cols-[clamp(13rem,17vw,18rem)_minmax(0,1fr)] lg:gap-x-[clamp(2rem,3vw,3.5rem)]"
+				}
+			>
+				{!compact && (
+					<aside className="sticky-controls hidden max-h-[calc(100dvh-var(--header-offset))] self-start overflow-y-auto px-1 pb-4 lg:block [scrollbar-width:thin]">
+						{options.isPending ? <FilterPanel.Skeleton /> : panel}
+					</aside>
+				)}
 				<div className="min-w-0">
 					<SearchToolbar
-						filters={filters}
-						onChange={onChange}
-						mobileFilters={
+						compact={compact}
+						filterTrigger={
 							options.isPending ? (
 								<SearchToolbar.Skeleton />
 							) : (
-								panel && <MobileFilters>{panel}</MobileFilters>
+								panel && <FilterMenu compact={compact}>{panel}</FilterMenu>
 							)
 						}
 					/>

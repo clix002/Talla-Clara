@@ -59,7 +59,7 @@ test("carga la página siguiente al hacer scroll y permite abrir las tarjetas", 
 	await expect(grid.getByText("Marrón", { exact: true })).toHaveCount(0);
 	await expect(page.getByRole("combobox")).toHaveCount(0);
 	await expect(
-		page.getByText(/Favoritos|Mis medidas|Probador|20 productos/),
+		page.getByText(/Favoritos|Mis medidas|20 productos/),
 	).toHaveCount(0);
 	await expect(page.getByRole("heading", { name: "Productos" })).toHaveCount(0);
 	const url = page.url();
@@ -75,7 +75,15 @@ test("carga la página siguiente al hacer scroll y permite abrir las tarjetas", 
 	await expect(clear).toHaveCount(0);
 	await page.getByRole("checkbox", { name: "Polos" }).click();
 	await expect(clear).toHaveCount(0);
-	await expect(page.getByRole("banner").getByText("Productos")).toHaveCount(0);
+	const nav = page.getByRole("navigation", { name: "Principal" });
+	await expect(nav.getByRole("link", { name: "Productos" })).toHaveAttribute(
+		"aria-current",
+		"page",
+	);
+	await expect(nav.getByRole("link", { name: "Probador" })).toHaveAttribute(
+		"href",
+		"/fitting-room",
+	);
 	await expect(
 		page.getByRole("heading", { name: "Filtros", exact: true }),
 	).toHaveCount(0);

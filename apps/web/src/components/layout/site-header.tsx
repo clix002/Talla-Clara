@@ -8,9 +8,9 @@ export function SiteHeader() {
 		<header data-hidden={hidden} className="site-header">
 			<div className="page-width flex items-center h-full">
 				<Link
-					to="/"
 					onFocus={show}
-					className="flex items-center gap-2 text-xl font-bold tracking-[-0.045em] md:text-2xl"
+					to="/"
+					className="flex items-center gap-2 text-base sm:text-xl font-bold tracking-[-0.045em] md:text-2xl"
 				>
 					<svg
 						aria-hidden="true"
@@ -26,6 +26,22 @@ export function SiteHeader() {
 					</svg>
 					TALLA CLARA
 				</Link>
+				<nav
+					aria-label="Principal"
+					className="ml-auto flex h-full gap-3 text-xs sm:text-sm font-semibold sm:ml-14 sm:gap-9 sm:text-base"
+				>
+					{(["/", "/fitting-room"] as const).map((to) => (
+						<Link
+							onFocus={show}
+							key={to}
+							to={to}
+							activeOptions={{ exact: true, includeSearch: false }}
+							className="flex items-center border-b-[3px] border-transparent pt-[3px] text-muted-foreground hover:text-foreground aria-[current=page]:border-foreground aria-[current=page]:text-foreground"
+						>
+							{to === "/" ? "Productos" : "Probador"}
+						</Link>
+					))}
+				</nav>
 			</div>
 		</header>
 	);

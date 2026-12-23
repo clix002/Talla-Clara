@@ -1,5 +1,5 @@
 import { Color, type MeshStandardMaterial } from "three";
-import type { ProductViewerProps } from "../types";
+import type { Garment } from "@/features/product-viewer/types";
 
 // Only these fabrics have masks. The inventory swatch can differ from the texture.
 const fabrics = new Map([
@@ -31,15 +31,14 @@ const fabrics = new Map([
 
 export function fabricMaterial(
 	original: MeshStandardMaterial,
-	{ product, variant }: ProductViewerProps,
+	{ modelId, slot, color }: Garment,
 ) {
-	const { modelId, slot } = product;
 	const fabric = fabrics.get(modelId);
 	if (
 		!fabric ||
 		slot === "footwear" ||
 		(modelId === "man" && slot !== "upper") ||
-		variant.color.id === fabric.original
+		color.id === fabric.original
 	)
 		return original;
 	const material = original.clone();
@@ -47,7 +46,7 @@ export function fabricMaterial(
 	const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
 	material.customProgramCacheKey = () => modelId;
 	material.onBeforeCompile = (shader) => {
-		shader.uniforms.tint = { value: new Color(variant.color.hex) };
+		shader.uniforms.tint = { value: new Color(color.hex) };
 		shader.fragmentShader =
 			"uniform vec3 tint;\n" +
 			shader.fragmentShader.replace(

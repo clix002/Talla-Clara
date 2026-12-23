@@ -1,16 +1,16 @@
+import type { ProductOptions } from "@talla-clara/shared/schemas/products";
 import { Checkbox } from "@talla-clara/ui/components/checkbox";
 import { useId } from "react";
-import type { FilterFieldProps } from "../../types";
-import { toggleSelection } from "../../utils/toggle-selection";
+import { useFilters } from "@/features/filters/filters-provider";
+import { toggleSelection } from "@/features/filters/utils/toggle-selection";
 export function CategoryFilter({
-	options,
-	filters,
-	onChange,
-}: FilterFieldProps) {
+	categories,
+}: Pick<ProductOptions, "categories">) {
+	const { filters, updateFilters } = useFilters();
 	const prefix = useId();
 	return (
 		<div className="grid gap-4">
-			{options.categories.map(({ id, name }) => (
+			{categories.map(({ id, name }) => (
 				<label
 					htmlFor={`${prefix}-${id}`}
 					key={id}
@@ -22,7 +22,9 @@ export function CategoryFilter({
 						aria-label={name}
 						checked={filters.categories?.includes(id) ?? false}
 						onCheckedChange={() =>
-							onChange({ categories: toggleSelection(filters.categories, id) })
+							updateFilters({
+								categories: toggleSelection(filters.categories, id),
+							})
 						}
 					/>
 					{name}

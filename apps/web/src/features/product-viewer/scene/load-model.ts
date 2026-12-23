@@ -9,8 +9,8 @@ import {
 	Vector3,
 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { downloadModel } from "../api/download-model";
-import { groupTriangles } from "./zones";
+import { downloadModel } from "@/features/product-viewer/api/download-model";
+import { groupTriangles } from "@/features/product-viewer/scene/zones";
 
 function disposeScene(scene: Group) {
 	scene.traverse((node) => {

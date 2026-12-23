@@ -1,9 +1,9 @@
 import { Card, CardTitle } from "@talla-clara/ui/components/card";
 import { Link } from "@tanstack/react-router";
-import { ImageOff } from "lucide-react";
+import { ProductCardSkeleton } from "@/features/products/components/product-card.skeleton";
+import { ProductImage } from "@/features/products/components/product-image";
+import type { Product } from "@/features/products/types";
 import { formatPrice } from "@/utils/money";
-import type { Product } from "../types";
-import { ProductCardSkeleton } from "./product-card.skeleton";
 
 export function ProductCard({ product }: { product: Product }) {
 	const { name, imageUrl, priceCents, currency } = product;
@@ -17,11 +17,7 @@ export function ProductCard({ product }: { product: Product }) {
 		>
 			<Card className="h-full gap-0 rounded-none py-0 ring-0">
 				<div className="grid aspect-square place-items-center overflow-hidden rounded-xl bg-muted">
-					{imageUrl ? (
-						<img alt="" src={imageUrl} className="size-full object-cover" />
-					) : (
-						<ImageOff />
-					)}
+					<ProductImage imageUrl={imageUrl} />
 				</div>
 				<CardTitle className="mt-3 text-sm font-medium leading-snug tracking-[-.015em] md:text-[17px]">
 					{name}

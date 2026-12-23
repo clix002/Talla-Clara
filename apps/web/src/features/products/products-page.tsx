@@ -1,10 +1,10 @@
 import { Spinner } from "@talla-clara/ui/components/spinner";
 import { SiteHeader } from "@/components/layout/site-header";
 import { RetryAlert } from "@/components/retry-alert";
-import { FiltersLayout, useProductFilters } from "@/features/filters";
-import { useProductsQuery } from "./api/use-products-query";
-import { LoadMoreProducts } from "./components/load-more-products";
-import { ProductGrid } from "./components/product-grid";
+import { FiltersLayout, useFilters } from "@/features/filters";
+import { useProductsQuery } from "@/features/products/api/use-products-query";
+import { LoadMoreProducts } from "@/features/products/components/load-more-products";
+import { ProductGrid } from "@/features/products/components/product-grid";
 
 function resultsMessage(loading: boolean, count: number) {
 	if (loading) return "Actualizando productos…";
@@ -13,7 +13,7 @@ function resultsMessage(loading: boolean, count: number) {
 }
 
 export function ProductsPage() {
-	const { filters, updateFilters, resetFilters } = useProductFilters();
+	const { filters, resetFilters } = useFilters();
 	const {
 		data: products,
 		error,
@@ -30,7 +30,7 @@ export function ProductsPage() {
 		<>
 			<SiteHeader />
 			<main className="page-width pb-14">
-				<FiltersLayout filters={filters} onChange={updateFilters}>
+				<FiltersLayout>
 					<p role="status" className="sr-only">
 						{isPending && "Cargando productos…"}
 						{!error &&

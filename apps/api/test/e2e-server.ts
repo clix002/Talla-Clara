@@ -44,10 +44,8 @@ try {
 			process.env.UPLOADTHING_APP_ID = "catalog-test";
 			const { app } = await import("@/app");
 			app.use("/*", serveStatic({ root: "../web/dist" }));
-			app.get(
-				"/products/:productId",
-				serveStatic({ path: "../web/dist/index.html" }),
-			);
+			for (const path of ["/products/:productId", "/fitting-room"])
+				app.get(path, serveStatic({ path: "../web/dist/index.html" }));
 			const server = serve({
 				fetch: app.fetch,
 				hostname: "127.0.0.1",

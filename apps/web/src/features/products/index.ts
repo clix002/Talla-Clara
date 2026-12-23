@@ -1,1 +1,1 @@
-export { ProductsPage } from "./products-page";
+export { ProductsPage } from "@/features/products/products-page";

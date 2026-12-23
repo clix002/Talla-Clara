@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { getSizeGroups } from "../model/size-groups";
+import { getSizeGroups } from "@/features/filters/model/size-groups";
 
 const options = {
 	categories: [

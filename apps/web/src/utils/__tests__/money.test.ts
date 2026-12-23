@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { formatPrice, fromCents, toCents } from "../money";
+import { formatPrice, fromCents, toCents } from "@/utils/money";
 
 it("formats whole soles and preserves cents", () => {
 	expect(formatPrice(16900)).toMatch(/^S\/\s169$/);

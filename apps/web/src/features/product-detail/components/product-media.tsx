@@ -1,3 +1,7 @@
+import type {
+	ProductDetail,
+	ProductVariant,
+} from "@talla-clara/shared/schemas/products";
 import { Button } from "@talla-clara/ui/components/button";
 import { cn } from "@talla-clara/ui/lib/utils";
 import {
@@ -8,21 +12,23 @@ import {
 	Shirt,
 } from "lucide-react";
 import { useRef, useState } from "react";
-import {
-	ModelPreview,
-	type ProductViewerProps,
-} from "@/features/product-viewer";
+import { ModelPreview } from "@/features/product-viewer";
 
 const views = [
 	{ label: "Prenda", Icon: Shirt, model: false },
 	{ label: "En modelo", Icon: PersonStanding, model: true },
 ];
 
-export function ProductMedia({ product, variant }: ProductViewerProps) {
-	const [onModel, setOnModel] = useState(true);
-	const [imageFailed, setImageFailed] = useState(false);
+interface MediaProps {
+	product: ProductDetail;
+	variant: ProductVariant;
+}
+export function ProductMedia({ product, variant }: MediaProps) {
+	const [onModel, setOnModel] = useState(false);
+	const [photo, setPhoto] = useState<"pending" | "ready" | "failed">("pending");
 	const container = useRef<HTMLElement>(null);
 	const { imageUrl, name } = product;
+	const prepareModel = onModel || !imageUrl || photo !== "pending";
 	function toggleFullscreen() {
 		if (document.fullscreenElement) return document.exitFullscreen();
 		return container.current?.requestFullscreen();
@@ -67,17 +73,33 @@ export function ProductMedia({ product, variant }: ProductViewerProps) {
 					<Minimize className="hidden group-[:fullscreen]/media:block" />
 				</Button>
 			)}
-			{onModel && <ModelPreview product={product} variant={variant} />}
+			{prepareModel && (
+				<div hidden={!onModel} className="size-full">
+					<ModelPreview
+						active={onModel}
+						product={product}
+						garments={[
+							{
+								modelId: product.modelId,
+								slot: product.slot,
+								color: variant.color,
+							},
+						]}
+					/>
+				</div>
+			)}
 			<div
 				hidden={onModel}
 				className="grid [&[hidden]]:hidden size-full place-items-center px-5 pt-16 pb-8"
 			>
-				{imageUrl && !imageFailed ? (
+				{imageUrl && photo !== "failed" ? (
 					<img
 						className="absolute inset-x-[5%] top-[14%] h-[78%] w-[90%] object-contain mix-blend-multiply"
 						src={imageUrl}
 						alt={name}
-						onError={() => setImageFailed(true)}
+						fetchPriority="high"
+						onLoad={() => setPhoto("ready")}
+						onError={() => setPhoto("failed")}
 					/>
 				) : (
 					<ImageOff

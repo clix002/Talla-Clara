@@ -7,8 +7,8 @@ import {
 	keepPreviousData,
 	useInfiniteQuery,
 } from "@tanstack/react-query";
+import { getProducts } from "@/features/products/api/get-products";
 import { productKeys } from "@/lib/query-keys";
-import { getProducts } from "./get-products";
 
 function selectProducts({ pages }: InfiniteData<ProductList>) {
 	return pages.flatMap(({ docs }) => docs);

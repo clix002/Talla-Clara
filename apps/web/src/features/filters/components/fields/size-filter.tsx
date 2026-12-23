@@ -1,9 +1,11 @@
 import { Toggle } from "@talla-clara/ui/components/toggle";
-import { getSizeGroups } from "../../model/size-groups";
-import type { FilterFieldProps } from "../../types";
-import { toggleSelection } from "../../utils/toggle-selection";
+import { useFilters } from "@/features/filters/filters-provider";
+import { getSizeGroups } from "@/features/filters/model/size-groups";
+import type { SizeOptions } from "@/features/filters/types";
+import { toggleSelection } from "@/features/filters/utils/toggle-selection";
 
-export function SizeFilter({ options, filters, onChange }: FilterFieldProps) {
+export function SizeFilter(options: SizeOptions) {
+	const { filters, updateFilters } = useFilters();
 	const groups = getSizeGroups(options, filters);
 	return (
 		<div className="grid gap-4">
@@ -20,7 +22,7 @@ export function SizeFilter({ options, filters, onChange }: FilterFieldProps) {
 								className="h-10 px-0 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
 								pressed={filters.sizes?.includes(id) ?? false}
 								onPressedChange={() =>
-									onChange({ sizes: toggleSelection(filters.sizes, id) })
+									updateFilters({ sizes: toggleSelection(filters.sizes, id) })
 								}
 							>
 								{label}

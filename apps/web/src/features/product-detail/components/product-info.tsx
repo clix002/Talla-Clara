@@ -1,11 +1,13 @@
 import type { ProductDetail } from "@talla-clara/shared/schemas/products";
+import { Button } from "@talla-clara/ui/components/button";
 import { cn } from "@talla-clara/ui/lib/utils";
+import { Link } from "@tanstack/react-router";
 import { CircleCheck } from "lucide-react";
 import { useState } from "react";
+import { ProductInfoSkeleton } from "@/features/product-detail/components/product-info.skeleton";
+import { ProductMedia } from "@/features/product-detail/components/product-media";
+import { VariantPicker } from "@/features/product-detail/components/variant-picker";
 import { formatPrice } from "@/utils/money";
-import { ProductInfoSkeleton } from "./product-info.skeleton";
-import { ProductMedia } from "./product-media";
-import { VariantPicker } from "./variant-picker";
 
 interface ProductInfoProps {
 	product: ProductDetail;
@@ -23,7 +25,7 @@ export function ProductInfo({ product, initialVariantId }: ProductInfoProps) {
 	const inStock = stock > 0;
 	return (
 		<>
-			<ProductMedia product={product} variant={selected} />
+			<ProductMedia key={product.id} product={product} variant={selected} />
 			<section className="min-w-0">
 				<h1 className="text-3xl font-bold tracking-[-0.04em] lg:text-[clamp(2.25rem,3.3vw,3rem)] lg:leading-tight">
 					{name}
@@ -58,6 +60,28 @@ export function ProductInfo({ product, initialVariantId }: ProductInfoProps) {
 						? `Disponible · ${stock} ${stock === 1 ? "unidad" : "unidades"}`
 						: "Agotado"}
 				</p>
+				<Button
+					asChild
+					className="mt-5 h-12 w-full bg-brand text-base font-semibold text-foreground hover:bg-brand/80"
+				>
+					<Link
+						to="/fitting-room"
+						search={{}}
+						state={{
+							fittingItem: {
+								id: product.id,
+								modelId: product.modelId,
+								slot: product.slot,
+								color: selected.color,
+								size: selected.size,
+								priceCents,
+								currency,
+							},
+						}}
+					>
+						Abrir en el probador
+					</Link>
+				</Button>
 			</section>
 		</>
 	);

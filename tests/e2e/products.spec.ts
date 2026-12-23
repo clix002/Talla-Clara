@@ -21,6 +21,8 @@ test("devuelve precios, imágenes y opciones sin duplicados", async ({
 			id: "1",
 			name: "Prueba 100%",
 			variantId: expect.any(Number),
+			modelId: "a",
+			slot: "upper",
 			imageUrl: "https://catalog-test.ufs.sh/f/polo.webp",
 			priceCents: 1000,
 			currency: "PEN",

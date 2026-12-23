@@ -1,14 +1,18 @@
-import { Spinner } from "@talla-clara/ui/components/spinner";
 import { lazy, Suspense } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import { RetryAlert } from "@/components/retry-alert";
-import type { ProductViewerProps } from "../types";
+import { ModelLoader } from "@/features/product-viewer/components/model-loader";
+import type { ProductViewerProps } from "@/features/product-viewer/types";
 
-const Viewer = lazy(() => import("./viewer"));
+const Viewer = lazy(
+	() => import("@/features/product-viewer/components/viewer"),
+);
 
-export function ModelPreview({ product, variant }: ProductViewerProps) {
+export function ModelPreview(props: ProductViewerProps) {
+	const { product } = props;
 	return (
 		<ErrorBoundary
+			key={product.modelId}
 			fallbackRender={({ resetErrorBoundary }) => (
 				<div className="flex h-full flex-col items-center justify-center gap-4 px-5 pt-16">
 					{product.imageUrl && (
@@ -25,14 +29,8 @@ export function ModelPreview({ product, variant }: ProductViewerProps) {
 				</div>
 			)}
 		>
-			<Suspense
-				fallback={
-					<div className="grid h-full place-items-center">
-						<Spinner aria-label="Cargando visor" className="size-7" />
-					</div>
-				}
-			>
-				<Viewer key={product.modelId} product={product} variant={variant} />
+			<Suspense fallback={<ModelLoader />}>
+				<Viewer {...props} />
 			</Suspense>
 		</ErrorBoundary>
 	);

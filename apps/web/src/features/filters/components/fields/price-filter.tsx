@@ -1,11 +1,15 @@
+import type { ProductOptions } from "@talla-clara/shared/schemas/products";
 import { Slider } from "@talla-clara/ui/components/slider";
 import { isUndefined } from "es-toolkit";
+import { useFilters } from "@/features/filters/filters-provider";
 import { formatPrice, fromCents, toCents } from "@/utils/money";
-import type { FilterFieldProps } from "../../types";
-export function PriceFilter({ options, filters, onChange }: FilterFieldProps) {
+export function PriceFilter({
+	maxPriceCents: catalogMax,
+}: Pick<ProductOptions, "maxPriceCents">) {
+	const { filters, updateFilters } = useFilters();
 	const { minPriceCents, maxPriceCents } = filters;
 	const upperBound = Math.max(
-		options.maxPriceCents,
+		catalogMax,
 		minPriceCents ?? 0,
 		maxPriceCents ?? 0,
 	);
@@ -22,7 +26,7 @@ export function PriceFilter({ options, filters, onChange }: FilterFieldProps) {
 				max={maxPrice}
 				value={price}
 				onValueChange={([min, max]) =>
-					onChange(
+					updateFilters(
 						{
 							minPriceCents: min === 0 ? undefined : toCents(min),
 							maxPriceCents: max === maxPrice ? undefined : toCents(max),

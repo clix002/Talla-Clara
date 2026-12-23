@@ -1,8 +1,8 @@
 import { productOptionsSchema } from "@talla-clara/shared/schemas/products";
 import { useQuery } from "@tanstack/react-query";
+import { OPTIONS_STALE_TIME_MS } from "@/features/filters/constants";
 import { client, withSignal } from "@/lib/api";
 import { productKeys } from "@/lib/query-keys";
-import { OPTIONS_STALE_TIME_MS } from "../constants";
 
 export function useProductOptionsQuery() {
 	return useQuery({

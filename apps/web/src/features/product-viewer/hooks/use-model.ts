@@ -1,7 +1,10 @@
 import type { ProductDetail } from "@talla-clara/shared/schemas/products";
 import { useEffect, useState } from "react";
 import { useErrorBoundary } from "react-error-boundary";
-import { loadModel, type Model } from "../scene/load-model";
+import {
+	loadModel,
+	type Model,
+} from "@/features/product-viewer/scene/load-model";
 
 export function useModel(source: ProductDetail["model"]) {
 	const [model, setModel] = useState<Model>();
