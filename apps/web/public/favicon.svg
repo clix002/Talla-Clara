@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Talla Clara</title>
+  <rect width="32" height="32" rx="6" fill="#bffa58"/>
+  <path d="M0 7h15M0 13h8M0 19h15M0 25h8" stroke="#171916" stroke-width="2"/>
+</svg>
