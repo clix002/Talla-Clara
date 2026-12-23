@@ -33,6 +33,9 @@ export function findProductById(id: string) {
 		where: { id },
 		columns: { categoryId: false },
 		with: {
+			measurements: {
+				columns: { sizeId: true, centimeters: true, isExample: true },
+			},
 			model: { columns: { collection: true, glbKey: true, zonesKey: true } },
 			category: true,
 			images: { columns: { colorId: true, imageKey: true } },

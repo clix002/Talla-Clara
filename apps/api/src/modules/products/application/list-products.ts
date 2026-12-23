@@ -1,4 +1,4 @@
-import type { ProductList } from "@talla-clara/shared/schemas/products";
+import type { ProductList } from "@talla-clara/shared/schemas/product-list.schema";
 import { uniqBy } from "es-toolkit";
 import type { PageQuery } from "@/db/pagination/paginate";
 import { listProducts } from "@/modules/products/infrastructure/repository";

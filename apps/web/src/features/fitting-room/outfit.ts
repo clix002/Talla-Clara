@@ -1,4 +1,4 @@
-import type { ProductVariant } from "@talla-clara/shared/schemas/products";
+import type { ProductVariant } from "@talla-clara/shared/schemas/product-detail.schema";
 import type { Product } from "@/features/products/types";
 
 export type FittingItem = Pick<

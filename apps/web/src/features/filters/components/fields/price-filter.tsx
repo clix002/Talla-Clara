@@ -1,8 +1,20 @@
-import type { ProductOptions } from "@talla-clara/shared/schemas/products";
+import type { ProductFilters } from "@talla-clara/shared/schemas/product-filters.schema";
+import type { ProductOptions } from "@talla-clara/shared/schemas/product-options.schema";
 import { Slider } from "@talla-clara/ui/components/slider";
 import { isUndefined } from "es-toolkit";
 import { useFilters } from "@/features/filters/filters-provider";
 import { formatPrice, fromCents, toCents } from "@/utils/money";
+
+export function getPriceSummary({
+	minPriceCents,
+	maxPriceCents,
+}: ProductFilters) {
+	if (!isUndefined(minPriceCents) && !isUndefined(maxPriceCents)) {
+		return `${formatPrice(minPriceCents)} – ${formatPrice(maxPriceCents)}`;
+	}
+	if (!isUndefined(maxPriceCents)) return `Hasta ${formatPrice(maxPriceCents)}`;
+	if (!isUndefined(minPriceCents)) return `Desde ${formatPrice(minPriceCents)}`;
+}
 export function PriceFilter({
 	maxPriceCents: catalogMax,
 }: Pick<ProductOptions, "maxPriceCents">) {
@@ -36,9 +48,9 @@ export function PriceFilter({
 				}
 				className="my-2 **:data-[slot=slider-thumb]:size-[18px] **:data-[slot=slider-thumb]:border-primary **:data-[slot=slider-thumb]:bg-primary **:data-[slot=slider-track]:h-[3px]"
 			/>
-			<div className="mt-4 flex justify-between">
-				<span>{formatPrice(minPriceCents ?? 0)}</span>
-				<span>{formatPrice(maxPriceCents ?? toCents(maxPrice))}</span>
+			<div className="mt-4 flex justify-between text-muted-foreground tabular-nums">
+				<span>{formatPrice(0)}</span>
+				<span>{formatPrice(toCents(maxPrice))}</span>
 			</div>
 		</>
 	);

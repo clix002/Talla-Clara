@@ -1,4 +1,4 @@
-import type { ProductDetail } from "@talla-clara/shared/schemas/products";
+import type { ProductDetail } from "@talla-clara/shared/schemas/product-detail.schema";
 import * as Effect from "effect/Effect";
 
 function download(url: string) {

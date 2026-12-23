@@ -1,14 +1,13 @@
-import type { ProductOptions } from "@talla-clara/shared/schemas/products";
+import type { ProductSize } from "@talla-clara/shared/schemas/product.schema";
 import type { Nullable } from "@talla-clara/shared/utils/nullable";
 
 const SIZE_SYSTEMS = { clothing: "alpha", footwear: "EU" } as const;
 const CLOTHING_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "XXL"];
-export type Size = ProductOptions["sizes"][number];
 
 export interface SizeGroupConfig {
 	system: string;
 	title: Nullable<string>;
-	order: (size: Size) => number;
+	order: (size: ProductSize) => number;
 }
 
 export const sizeGroups = {

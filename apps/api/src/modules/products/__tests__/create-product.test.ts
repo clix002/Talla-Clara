@@ -1,4 +1,4 @@
-import { createProductSchema } from "@talla-clara/shared/schemas/products";
+import { createProductSchema } from "@talla-clara/shared/schemas/product-create.schema";
 import { expect, it } from "vitest";
 
 const product = {

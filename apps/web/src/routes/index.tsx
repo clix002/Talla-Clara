@@ -1,4 +1,4 @@
-import { productsSearchSchema } from "@talla-clara/shared/schemas/products";
+import { productsSearchSchema } from "@talla-clara/shared/schemas/product-filters.schema";
 import { createRoute } from "@tanstack/react-router";
 import { FiltersProvider } from "@/features/filters";
 import { ProductsPage } from "@/features/products";

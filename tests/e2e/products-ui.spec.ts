@@ -332,3 +332,15 @@ test("reserva el espacio de los filtros mientras llegan las opciones", async ({
 	await page.setViewportSize({ width: 1280, height: 800 });
 	await expect(panel.getByRole("checkbox", { name: "Polos" })).toBeVisible();
 });
+
+test("distingue el precio seleccionado de los extremos del slider", async ({
+	page,
+}) => {
+	await page.goto("/?maxPriceCents=11500");
+	const price = page.getByRole("button", { name: /^Precio/ });
+	await expect(price).toHaveText(/Hasta S\/\s*115/);
+	await page.getByRole("slider", { name: "Precio mínimo" }).press("ArrowRight");
+	await expect(price).toHaveText(/S\/\s*1 – S\/\s*115/);
+	await price.click();
+	await expect(price).toHaveText(/S\/\s*1 – S\/\s*115/);
+});

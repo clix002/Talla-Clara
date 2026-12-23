@@ -1,7 +1,7 @@
 import type {
 	ProductDetail,
 	ProductVariant,
-} from "@talla-clara/shared/schemas/products";
+} from "@talla-clara/shared/schemas/product-detail.schema";
 import { Button } from "@talla-clara/ui/components/button";
 import { cn } from "@talla-clara/ui/lib/utils";
 import {
@@ -12,6 +12,7 @@ import {
 	Shirt,
 } from "lucide-react";
 import { useRef, useState } from "react";
+import { GarmentPhoto } from "@/features/product-detail/components/garment-photo";
 import { ModelPreview } from "@/features/product-viewer";
 
 const views = [
@@ -19,7 +20,7 @@ const views = [
 	{ label: "En modelo", Icon: PersonStanding, model: true },
 ];
 
-interface MediaProps {
+export interface MediaProps {
 	product: ProductDetail;
 	variant: ProductVariant;
 }
@@ -28,7 +29,7 @@ export function ProductMedia({ product, variant }: MediaProps) {
 	const [photoLoaded, setPhotoLoaded] = useState(false);
 	const [failedUrl, setFailedUrl] = useState<string>();
 	const container = useRef<HTMLElement>(null);
-	const { name } = product;
+
 	const imageUrl = product.images[variant.color.id] ?? product.imageUrl;
 	const prepareModel = onModel || !imageUrl || photoLoaded;
 	function toggleFullscreen() {
@@ -92,16 +93,14 @@ export function ProductMedia({ product, variant }: MediaProps) {
 			)}
 			<div
 				hidden={onModel}
-				className="grid [&[hidden]]:hidden size-full place-items-center px-5 pt-16 pb-8"
+				className="absolute inset-x-0 top-[4.75rem] bottom-14 grid place-items-center [container-type:size] [&[hidden]]:hidden"
 			>
 				{imageUrl && failedUrl !== imageUrl ? (
-					<img
-						className="absolute inset-x-[5%] top-[14%] h-[78%] w-[90%] object-contain"
-						src={imageUrl}
-						key={imageUrl}
-						alt={name}
-						fetchPriority="high"
-						onLoad={() => setPhotoLoaded(true)}
+					<GarmentPhoto
+						product={product}
+						variant={variant}
+						imageUrl={imageUrl}
+						onReady={() => setPhotoLoaded(true)}
 						onError={() => {
 							setFailedUrl(imageUrl);
 							setPhotoLoaded(true);

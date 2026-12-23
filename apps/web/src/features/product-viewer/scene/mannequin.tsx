@@ -1,5 +1,5 @@
 import { useFrame, useThree } from "@react-three/fiber";
-import { productSlots } from "@talla-clara/shared/schemas/products";
+import { productSlots } from "@talla-clara/shared/schemas/product.schema";
 import { useLayoutEffect, useMemo } from "react";
 import { AnimationMixer } from "three";
 import { idleMotion, type Motion } from "@/features/product-viewer/movements";

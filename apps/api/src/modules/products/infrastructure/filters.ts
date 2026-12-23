@@ -1,7 +1,7 @@
 import {
 	type ProductFilters,
 	productApiFiltersSchema,
-} from "@talla-clara/shared/schemas/products";
+} from "@talla-clara/shared/schemas/product-filters.schema";
 import type { RelationsFilter } from "drizzle-orm";
 import { EmptyFilter } from "drizzle-orm/relations";
 import { isUndefined } from "es-toolkit";

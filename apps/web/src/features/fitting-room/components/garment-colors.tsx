@@ -1,4 +1,4 @@
-import type { ProductVariant } from "@talla-clara/shared/schemas/products";
+import type { ProductVariant } from "@talla-clara/shared/schemas/product-detail.schema";
 import type { FittingItem } from "@/features/fitting-room/outfit";
 import { useProductQuery } from "@/features/product-detail/api/use-product-query";
 import { ColorSwatches } from "@/features/products/components/color-swatches";

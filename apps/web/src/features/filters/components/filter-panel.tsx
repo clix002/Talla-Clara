@@ -1,8 +1,8 @@
-import type { ProductOptions } from "@talla-clara/shared/schemas/products";
+import type { ProductOptions } from "@talla-clara/shared/schemas/product-options.schema";
 import { Accordion } from "@talla-clara/ui/components/accordion";
 import { FilterPanelSkeleton } from "@/features/filters/components/filter-panel.skeleton";
 import { FilterSection } from "@/features/filters/components/filter-section";
-import { getProductFilters } from "@/features/filters/config";
+import { compactFilterKey, getProductFilters } from "@/features/filters/config";
 import { useFilters } from "@/features/filters/filters-provider";
 
 export function FilterPanel({
@@ -12,26 +12,24 @@ export function FilterPanel({
 	compact: boolean;
 	options: ProductOptions;
 }) {
-	const { hasFilters, clearFilters } = useFilters();
+	const { filters, hasFilters, clearFilters } = useFilters();
 	const productFilters = getProductFilters(options);
+	const keys = productFilters.map(({ key }) => key);
 	return (
 		<section aria-label="Filtros de productos">
 			<Accordion
 				type="multiple"
-				defaultValue={
-					compact ? ["categories"] : productFilters.map((filter) => filter.key)
-				}
+				defaultValue={compact ? [compactFilterKey] : keys}
 			>
-				{productFilters.map(({ key, label, field }) => (
+				{productFilters.map(({ key, label, field, getSummary }) => (
 					<FilterSection
 						key={key}
 						value={key}
 						title={label}
-						onClear={
-							compact && key === "categories" && hasFilters
-								? clearFilters
-								: undefined
-						}
+						summary={getSummary?.(filters)}
+						{...(compact &&
+							key === compactFilterKey &&
+							hasFilters && { onClear: clearFilters })}
 					>
 						{field}
 					</FilterSection>

@@ -1,4 +1,4 @@
-import { queryInteger } from "@talla-clara/shared/schemas/query";
+import { queryInteger } from "@talla-clara/shared/schemas/query.schema";
 import { z } from "zod";
 
 const positiveInteger = queryInteger.pipe(z.number().positive());

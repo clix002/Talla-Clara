@@ -131,3 +131,26 @@ test("filtra por rango de precios y pagina por id", async ({ request }) => {
 		info: { total: 2 },
 	});
 });
+
+test("la API devuelve las tallas de cada categoría y conserva la selección previa", async ({
+	request,
+}) => {
+	const groups = async (params: string) => {
+		const response = await request.get(`/api/products/options${params}`);
+		expect(response.ok()).toBe(true);
+		const { sizeGroups } = await response.json();
+		return sizeGroups.map((group: { sizes: { label: string }[] }) =>
+			group.sizes.map((size) => size.label),
+		);
+	};
+	expect(await groups("")).toEqual([["XS", "S", "M", "L", "XL"]]);
+	expect(await groups("?categories=shorts")).toEqual([["S", "M", "XL"]]);
+	expect(await groups("?categories=boots&sizes=m")).toEqual([
+		["M"],
+		["36", "37", "38", "39", "40"],
+	]);
+	expect(await groups("?categories=shorts&categories=boots")).toEqual([
+		["S", "M", "XL"],
+		["36", "37", "38", "39", "40"],
+	]);
+});

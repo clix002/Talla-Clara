@@ -1,4 +1,4 @@
-import type { ProductOptions } from "@talla-clara/shared/schemas/products";
+import type { ProductOptions } from "@talla-clara/shared/schemas/product-options.schema";
 import { Checkbox } from "@talla-clara/ui/components/checkbox";
 import { useId } from "react";
 import { useFilters } from "@/features/filters/filters-provider";

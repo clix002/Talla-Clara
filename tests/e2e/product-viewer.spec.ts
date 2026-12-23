@@ -305,3 +305,37 @@ test("mantiene la talla al cambiar el color en detalle y probador", async ({
 	).toBeVisible();
 	await expect(page.getByText("1 producto en uso")).toBeVisible();
 });
+
+test("las medidas de ejemplo cambian por talla y se conservan por color", async ({
+	page,
+}) => {
+	const jacket = catalog.find(({ id }) => id === "09-upper");
+	if (!jacket) throw new Error("Falta la casaca");
+	for (const [color, key] of Object.entries(jacket.imageKeys)) {
+		await page.route(base + key, (route) =>
+			route.fulfill({
+				path: `packages/assets/catalogo/09-upper-${color}.webp`,
+			}),
+		);
+	}
+	await page.goto("/products/09-upper");
+	const measures = page.getByRole("list", { name: "Medidas de la prenda" });
+	await expect(measures).toContainText("Cuello 41 cm");
+	await page.getByRole("button", { name: "M", exact: true }).click();
+	await expect(measures).toContainText("Cuello 42 cm");
+	await expect(measures).toContainText("Ancho de pecho 54 cm");
+	await expect(page.getByText("Talla M · Medidas de ejemplo")).toBeVisible();
+	await page.getByRole("button", { name: "Vino", exact: true }).click();
+	await expect(page.getByAltText("Casaca bomber")).toHaveAttribute(
+		"src",
+		base + jacket.imageKeys.wine,
+	);
+	await expect(measures).toContainText("Largo 56 cm");
+	const toggle = page.getByRole("switch", { name: "Mostrar medidas" });
+	await toggle.press("Space");
+	await expect(measures).toHaveCount(0);
+	await toggle.press("Space");
+	await expect(measures).toBeVisible();
+	await page.getByRole("button", { name: "En modelo", exact: true }).click();
+	await expect(measures).toBeHidden();
+});

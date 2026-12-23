@@ -1,25 +1,39 @@
-import type { ProductOptions } from "@talla-clara/shared/schemas/products";
+import type { ProductFilters } from "@talla-clara/shared/schemas/product-filters.schema";
+import type { ProductOptions } from "@talla-clara/shared/schemas/product-options.schema";
+import type { ReactNode } from "react";
 import { CategoryFilter } from "@/features/filters/components/fields/category-filter";
 import { ColorFilter } from "@/features/filters/components/fields/color-filter";
-import { PriceFilter } from "@/features/filters/components/fields/price-filter";
+import {
+	getPriceSummary,
+	PriceFilter,
+} from "@/features/filters/components/fields/price-filter";
 import { SizeFilter } from "@/features/filters/components/fields/size-filter";
+
+export const compactFilterKey = "categories";
+
+interface FilterDefinition {
+	key: string;
+	label: string;
+	field: ReactNode;
+	getSummary?: (filters: ProductFilters) => string | undefined;
+}
 
 export function getProductFilters({
 	categories,
 	colors,
-	sizes,
+	sizeGroups,
 	maxPriceCents,
-}: ProductOptions) {
+}: ProductOptions): FilterDefinition[] {
 	return [
 		{
-			key: "categories",
+			key: compactFilterKey,
 			label: "Categoría",
 			field: <CategoryFilter categories={categories} />,
 		},
 		{
 			key: "sizes",
 			label: "Talla",
-			field: <SizeFilter categories={categories} sizes={sizes} />,
+			field: <SizeFilter sizeGroups={sizeGroups} />,
 		},
 		{
 			key: "colors",
@@ -29,7 +43,8 @@ export function getProductFilters({
 		{
 			key: "price",
 			label: "Precio",
+			getSummary: getPriceSummary,
 			field: <PriceFilter maxPriceCents={maxPriceCents} />,
 		},
-	] as const;
+	];
 }

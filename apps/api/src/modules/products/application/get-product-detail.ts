@@ -1,4 +1,4 @@
-import type { ProductDetail } from "@talla-clara/shared/schemas/products";
+import type { ProductDetail } from "@talla-clara/shared/schemas/product-detail.schema";
 import { isEmpty } from "es-toolkit/compat";
 import { findProductById } from "@/modules/products/infrastructure/repository";
 import {

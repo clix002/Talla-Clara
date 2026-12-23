@@ -1,4 +1,4 @@
-import type { ProductsSearch } from "@talla-clara/shared/schemas/products";
+import type { ProductsSearch } from "@talla-clara/shared/schemas/product-filters.schema";
 import { getRouteApi } from "@tanstack/react-router";
 import { isUndefined, omitBy } from "es-toolkit";
 import { isEmpty } from "es-toolkit/compat";

@@ -1,4 +1,4 @@
-import type { ProductOptions } from "@talla-clara/shared/schemas/products";
+import type { ProductOptions } from "@talla-clara/shared/schemas/product-options.schema";
 import { Toggle } from "@talla-clara/ui/components/toggle";
 import {
 	Tooltip,

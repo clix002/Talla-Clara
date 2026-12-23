@@ -1,9 +1,9 @@
 import { readFile } from "node:fs/promises";
 import {
 	collections,
-	createProductSchema,
 	productSlots,
-} from "@talla-clara/shared/schemas/products";
+} from "@talla-clara/shared/schemas/product.schema";
+import { createProductSchema } from "@talla-clara/shared/schemas/product-create.schema";
 import { inArray, sql } from "drizzle-orm";
 import { isEqual, keyBy, uniqBy } from "es-toolkit";
 import { z } from "zod";
@@ -12,6 +12,7 @@ import { categories } from "@/db/schemas/categories";
 import { colors } from "@/db/schemas/colors";
 import { models } from "@/db/schemas/models";
 import { productImages } from "@/db/schemas/product-images";
+import { productMeasurements } from "@/db/schemas/product-measurements";
 import { products } from "@/db/schemas/products";
 import { sizes } from "@/db/schemas/sizes";
 import { variants } from "@/db/schemas/variants";
@@ -22,6 +23,7 @@ import {
 	inventory,
 	palette,
 } from "@/db/seeds/inventory";
+import { exampleMeasurements } from "@/db/seeds/measurements";
 
 const manifest = z
 	.array(
@@ -153,6 +155,10 @@ export async function seedProducts(database: typeof db) {
 				target: [productImages.productId, productImages.colorId],
 				set: { imageKey: sql`excluded.image_key` },
 			});
+		await tx
+			.insert(productMeasurements)
+			.values(entries.flatMap(({ id }) => exampleMeasurements(id)))
+			.onConflictDoNothing();
 		await tx
 			.insert(variants)
 			.values(

@@ -1,4 +1,4 @@
-import type { ProductDetail } from "@talla-clara/shared/schemas/products";
+import type { ProductDetail } from "@talla-clara/shared/schemas/product-detail.schema";
 import { Button } from "@talla-clara/ui/components/button";
 import { cn } from "@talla-clara/ui/lib/utils";
 import { Link } from "@tanstack/react-router";
