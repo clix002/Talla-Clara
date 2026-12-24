@@ -1,31 +1,103 @@
-# Talla Clara
+<p align="center">
+  <img src="apps/web/public/favicon.svg" width="52" alt="Talla Clara" />
+</p>
+
+<h1 align="center">Talla Clara</h1>
+
+<p align="center">
+  Catálogo de ropa con filtros en la URL, medidas en centímetros y probador virtual 3D.
+</p>
+
+<p align="center">
+  <a href="MANUAL.pdf"><strong>Manual de usuario (PDF)</strong></a> ·
+  <a href="#cómo-levantarlo">Cómo levantarlo</a> ·
+  <a href="#núcleo-obligatorio">Núcleo obligatorio</a> ·
+  <a href="#uso-de-ia">Uso de IA</a>
+</p>
+
+<p align="center">
+  <img src="docs/manual/06-probador.png" alt="Probador virtual 3D de Talla Clara" width="880" />
+</p>
+
+---
+
+## Qué problema resuelve
+
+Comprar ropa en línea obliga a imaginar cómo se verá la prenda puesta y qué talla corresponde. **Talla Clara** junta en un solo lugar el catálogo filtrable, fotos por color, medidas reales en cm y un maniquí 3D interactivo para combinar prendas antes de decidir.
+
+## Cómo levantarlo
+
+Requisitos: **Node.js 22**, **pnpm** y **Podman** (o Docker).
 
 ```sh
-([ -f .env ] || sed "s/^BETTER_AUTH_SECRET=$/BETTER_AUTH_SECRET=$(openssl rand -hex 32)/" .env.example > .env) && pnpm install && pnpm dev
+cp .env.example .env
+pnpm install && pnpm dev
 ```
 
-## Productos de desarrollo
+Eso levanta PostgreSQL, aplica las migraciones y arranca la API y la web.
 
-Con la base iniciada y las migraciones aplicadas, ejecuta `pnpm db:seed`. Lee los 18 artículos de `packages/assets/catalogo/catalogo.json` y usa las claves públicas de UploadThing. No requiere un token de escritura. Los precios, las tallas y las existencias de ejemplo se definen en `apps/api/src/db/seeds`. Puedes repetir la carga sin duplicar filas ni sobrescribir inventario existente.
+Para cargar el catálogo de prueba y la cuenta admin de desarrollo (es idempotente, puedes repetirlo):
 
-## Actualizar una base existente a Drizzle 1.0 RC
+```sh
+pnpm db:seed
+```
 
-1. Detén los procesos que ejecutan migraciones, incluido `pnpm dev`. Espera a que termine cualquier migración anterior antes de cambiar de versión.
-2. Con la versión nueva y las dependencias instaladas, ejecuta `pnpm db:migrate` una sola vez por base. Drizzle actualiza el historial y aplica las migraciones pendientes. Evita ejecutar el migrador anterior después de este paso.
-3. Cuando termine, inicia la aplicación. Si falla la actualización, revisa el historial de migraciones y los valores de `collection` antes de reintentar.
+> **Admin de desarrollo** (definido en `.env.example`): `admin@tallaclara.local` / `AdminLocal123!`. Cambia estas claves si despliegas a producción.
 
-En una base nueva basta con el comando de inicio. La migración `normalize_variant_checks` actualiza el historial de Drizzle sin reconstruir las restricciones de precio y stock.
+## Qué incluye este MVP
 
-## Consultas paginadas
+| Incluido                                                         | Para después                                          |
+| ---------------------------------------------------------------- | ----------------------------------------------------- |
+| Búsqueda, filtros combinables y paginación por botones en la URL | Recomendación automática de talla con medidas propias |
+| Detalle con selector de color/talla, stock y medidas en cm       | Carrito de compras y pasarela de pago                 |
+| Vista **En modelo (3D)** y probador `/fitting-room`              | Paginación por cursor para catálogos muy grandes      |
+| Login/registro (Better Auth), favoritos por cuenta y `/admin`    | Debounce en el buscador                               |
+| Contrato OpenAPI en `/api/openapi.json` y `/api/docs`            | Guardar color/talla/vista en la URL del detalle       |
 
-Cada página y su conteo comparten una conexión y una vista consistente de los datos. PostgreSQL limita cada consulta a 3 segundos. El límite termina al cerrar la transacción y no afecta a otras operaciones del pool.
+## Decisiones clave
 
-## Acceso y favoritos
+- **Monorepo con tipos y validación compartida:** `packages/shared` define los esquemas Zod usados en `apps/web` y `apps/api`; Hono RPC (`hc<AppType>`) comparte el contrato sin duplicar tipos.
+- **Paginación con botones (`?page=N`):** el listado principal usa **Anterior / Siguiente** para que filtros y página vivan en la URL, se puedan compartir y funcionen con **Atrás**.
+- **Sin respuestas viejas:** la búsqueda usa `AbortSignal` para descartar resultados anteriores si llegan fuera de orden.
+- **Favoritos optimistas sin parchear páginas a mano:** el botón muestra el estado pendiente desde `useMutationState` (validado con Zod) y al confirmar usa `cancelQueries` + `invalidateQueries`.
+- **Base de datos consistente y segura:** PostgreSQL + Drizzle 1.0 RC con `statement_timeout = 3s` en lecturas paginadas, `transaction: true` en Better Auth e índices en `users`, `products` y `variants`.
 
-El listado, el detalle y el probador son públicos. El corazón abre el mismo diálogo para clientes y administradores. Al entrar se guarda el producto pendiente. Cada cuenta mantiene sus favoritos en PostgreSQL.
+## Núcleo obligatorio
 
-Better Auth usa la ruta `/api/auth` y cookies de sesión. En todos los entornos, define `BETTER_AUTH_URL` con el origen de la web y `BETTER_AUTH_SECRET` con una clave privada de al menos 32 caracteres. El comando inicial genera la clave al crear `.env`. Si ya tienes el archivo, puedes generar una clave con `openssl rand -hex 32`. En producción la URL debe usar HTTPS.
+| #   | Punto del núcleo                                       | Dónde se demuestra                                                                                                                            |
+| --- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | TypeScript estricto sin `any` ni `@ts-ignore`          | `strict: true` en los 5 `tsconfig` · `pnpm typecheck`                                                                                         |
+| 2   | Mismo esquema Zod en formulario y API (mismo mensaje)  | `packages/shared/src/schemas/auth.schema.ts` → `email-form.tsx` y `validate-credentials.ts` · `tests/e2e/auth.spec.ts`                        |
+| 3   | Actualización optimista con reversión, aviso y fallo   | `use-favorite.ts`, `use-change-favorite.ts`, `use-favorite-change.ts` · `tests/e2e/auth.spec.ts` ([probar fallo](#probar-el-fallo-optimista)) |
+| 4   | Filtros y página en la URL (compartible y «atrás»)     | `product-filters.schema.ts`, `use-product-filters.ts`, `pagination-controls.tsx` · `tests/e2e/products-ui.spec.ts`                            |
+| 5   | Búsqueda descarta respuestas viejas (test en desorden) | `get-products.ts` (`AbortSignal`) · `tests/e2e/products-ui.spec.ts`                                                                           |
+| 6   | Estados de carga, error y vacío en vistas con datos    | Skeletons, `RetryAlert` y vacíos en catálogo, detalle, favoritos y admin · `tests/e2e/products-ui.spec.ts`                                    |
+| 7   | Flujo principal solo con teclado, foco y etiquetas     | Labels, `aria-*`, `Escape` en modales, precio y vista 3D por teclado · `tests/e2e/product-viewer.spec.ts`                                     |
+| 8   | Prueba E2E (Playwright) y arranque con un solo comando | `pnpm dev` · `pnpm test:e2e` (50 pruebas E2E)                                                                                                 |
 
-El acceso se realiza con correo y contraseña.
+### Probar el fallo optimista
 
-El registro público crea clientes. Para incluir al administrador en `pnpm db:seed`, define `ADMIN_EMAIL` y `ADMIN_PASSWORD` en `.env`. Si ambas están vacías, solo se cargan los productos. Repetir el seed conserva la contraseña del administrador y nunca convierte a un cliente en administrador. El menú Administración muestra los 50 usuarios más recientes.
+1. Inicia sesión en la app y abre **DevTools** (`F12`) → pestaña **Network**.
+2. Bloquea `*/api/favorites/*` (o activa **Offline**).
+3. Pulsa el corazón de un producto: cambia al instante, luego **revierte** y muestra el aviso de error.
+4. Quita el bloqueo y vuelve a pulsar para confirmar que guarda correctamente.
+
+## Comandos
+
+```sh
+pnpm dev        # Levanta DB, migraciones, API y web
+pnpm check      # Lint y formato (Biome)
+pnpm typecheck  # Verificación de tipos estricta
+pnpm test       # Pruebas unitarias (Vitest)
+pnpm test:e2e   # Pruebas E2E (Playwright)
+```
+
+## Uso de IA
+
+- **Herramientas:** Antigravity, Codex y CodeRabbit (revisión automática en PRs).
+- **Para qué la usé:** agilizar pruebas unitarias/E2E, revisar arquitectura y casos borde en PRs, y armar la documentación y capturas del manual.
+- **Un ejemplo de algo que me propuso y corregí:** en favoritos, la IA dejó una actualización manual de la caché (`setQueriesData` sobre las páginas) y en los filtros de la URL un `.catch({})` silencioso que borraba todos los filtros si uno venía mal. Lo cambié por `cancelQueries` + `invalidateQueries` con Zod (`changeFavoriteSchema`) y quité el `.catch({})` para no ocultar errores.
+
+## Manual de usuario
+
+Abre **[`MANUAL.pdf`](MANUAL.pdf)** para ver la guía paso a paso (para personas que no programan) con capturas anotadas, atajos de teclado y errores comunes.
