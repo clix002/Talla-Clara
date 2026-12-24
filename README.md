@@ -99,6 +99,10 @@ pnpm test:e2e                          # Pruebas E2E (Playwright)
 - **Para qué la usé:** agilizar pruebas unitarias/E2E, revisar arquitectura y casos borde en PRs, y armar la documentación y capturas del manual.
 - **Un ejemplo de algo que me propuso y corregí:** en favoritos, la IA dejó una actualización manual de la caché (`setQueriesData` sobre las páginas) y en los filtros de la URL un `.catch({})` silencioso que borraba todos los filtros si uno venía mal. Lo cambié por `cancelQueries` + `invalidateQueries` con Zod (`changeFavoriteSchema`) y quité el `.catch({})` para no ocultar errores.
 
+## Seguimiento del MVP
+
+![Tablero Kanban de Talla Clara en Notion](docs/manual/09-kanban-notion.png)
+
 ## Manual de usuario
 
 Abre **[`MANUAL.pdf`](MANUAL.pdf)** para ver la guía paso a paso (para personas que no programan) con capturas anotadas, atajos de teclado y errores comunes.
