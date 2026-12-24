@@ -54,6 +54,10 @@ test("abre el polo filtrado, controla el maniquí y conserva talla y filtros al 
 	await page.goto("/");
 	await page.getByRole("searchbox").fill("polo azul");
 	await page.getByRole("button", { name: "M", exact: true }).click();
+	await expect(
+		page.getByRole("button", { name: "M", exact: true }),
+	).toHaveAttribute("aria-pressed", "true");
+	await expect(page.locator('[aria-busy="false"]')).toBeVisible();
 	expect(downloads).toHaveLength(0);
 	await page.getByRole("link", { name: /Polo azul lavado/ }).press("Enter");
 	const media = page.getByRole("region", { name: "Vista del producto" });

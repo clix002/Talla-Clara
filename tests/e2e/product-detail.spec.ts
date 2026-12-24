@@ -86,15 +86,17 @@ test("restaura el desplazamiento al volver de la segunda página", async ({
 	await page.goto("/");
 	const cards = page.locator('[data-slot="card"]');
 	await expect(cards).toHaveCount(12);
-	await page.keyboard.press("End");
-	await expect(cards).toHaveCount(20);
+	await page.getByRole("button", { name: "Siguiente" }).click();
+	await expect(page).toHaveURL(/page=2/);
+	await expect(cards).toHaveCount(8);
 	await cards.last().scrollIntoViewIfNeeded();
 	await page.waitForFunction(() => window.scrollY > 0);
 	const y = await page.evaluate(() => window.scrollY);
 	await cards.last().click();
 	await expect(page.getByRole("heading")).toBeVisible();
 	await page.goBack();
-	await expect(cards).toHaveCount(20);
+	await expect(page).toHaveURL(/page=2/);
+	await expect(cards).toHaveCount(8);
 	await expect
 		.poll(() => page.evaluate(() => window.scrollY))
 		.toBeCloseTo(y, 0);
