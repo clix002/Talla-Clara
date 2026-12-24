@@ -27,10 +27,10 @@ Comprar ropa en línea obliga a imaginar cómo se verá la prenda puesta y qué 
 
 ## Cómo levantarlo
 
-Requisitos: **Node.js 22**, **pnpm** y **Podman** (o Docker).
+Requisitos: **Node.js 22**, **pnpm** y **Podman** (`pnpm dev` usa `podman compose`).
 
 ```sh
-cp .env.example .env
+[ -f .env ] || cp .env.example .env
 pnpm install && pnpm dev
 ```
 
@@ -42,7 +42,7 @@ Para cargar el catálogo de prueba y la cuenta admin de desarrollo (es idempoten
 pnpm db:seed
 ```
 
-> **Admin de desarrollo** (definido en `.env.example`): `admin@tallaclara.local` / `AdminLocal123!`. Cambia estas claves si despliegas a producción.
+> **Admin de desarrollo** (definido en `.env.example`): `admin@tallaclara.local` / `AdminLocal123!`. Define tus propias credenciales antes del primer `pnpm db:seed` en producción (repetir el seed no rota la contraseña de una cuenta ya creada).
 
 ## Qué incluye este MVP
 
@@ -85,11 +85,12 @@ pnpm db:seed
 ## Comandos
 
 ```sh
-pnpm dev        # Levanta DB, migraciones, API y web
-pnpm check      # Lint y formato (Biome)
-pnpm typecheck  # Verificación de tipos estricta
-pnpm test       # Pruebas unitarias (Vitest)
-pnpm test:e2e   # Pruebas E2E (Playwright)
+pnpm dev                               # Levanta DB, migraciones, API y web
+pnpm check                             # Lint y formato (Biome)
+pnpm typecheck                         # Verificación de tipos estricta
+pnpm test                              # Pruebas unitarias (Vitest)
+pnpm exec playwright install chromium  # Solo la primera vez
+pnpm test:e2e                          # Pruebas E2E (Playwright)
 ```
 
 ## Uso de IA
