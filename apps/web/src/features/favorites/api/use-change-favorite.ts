@@ -20,14 +20,18 @@ export function useChangeFavorite() {
 				throw new Error("No se pudieron actualizar tus favoritos.");
 		},
 		onSuccess: async (_, { userId, productId }) => {
+			const lists = { queryKey: productKeys.lists({ userId }) };
+			const detail = { queryKey: productKeys.detail({ productId, userId }) };
+			const favoritesList = { queryKey: favoriteKeys.products({ userId }) };
 			await Promise.all([
-				cache.invalidateQueries({ queryKey: productKeys.lists({ userId }) }),
-				cache.invalidateQueries({
-					queryKey: productKeys.detail({ productId, userId }),
-				}),
-				cache.invalidateQueries({
-					queryKey: favoriteKeys.products({ userId }),
-				}),
+				cache.cancelQueries(lists),
+				cache.cancelQueries(detail),
+				cache.cancelQueries(favoritesList),
+			]);
+			await Promise.all([
+				cache.invalidateQueries(lists),
+				cache.invalidateQueries(detail),
+				cache.invalidateQueries(favoritesList),
 			]);
 		},
 		onError: () =>
