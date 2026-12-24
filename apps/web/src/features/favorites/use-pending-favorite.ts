@@ -9,8 +9,8 @@ export function usePendingFavorite() {
 	const userId = user?.id;
 
 	useEffect(() => {
-		if (loading) return;
+		if (loading || !userId) return;
 		const productId = takePendingFavorite();
-		if (userId && productId) mutate({ userId, productId, save: true });
+		if (productId) mutate({ userId, productId, save: true });
 	}, [loading, userId, mutate]);
 }

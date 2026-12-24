@@ -13,6 +13,7 @@ interface ProductDetailKey extends Viewer {
 
 interface ProductListKey extends Viewer {
 	filters: ProductFilters;
+	page?: number;
 }
 
 const PRODUCTS = "products";
@@ -21,8 +22,10 @@ export const productKeys = {
 	detail: ({ productId, userId }: ProductDetailKey) =>
 		[PRODUCTS, "detail", userId, productId] as const,
 	lists: ({ userId }: Viewer) => [PRODUCTS, "list", userId] as const,
-	list: ({ filters, userId }: ProductListKey) =>
-		[...productKeys.lists({ userId }), filters] as const,
+	list: ({ filters, userId, page }: ProductListKey) =>
+		page === undefined
+			? ([...productKeys.lists({ userId }), filters] as const)
+			: ([...productKeys.lists({ userId }), filters, page] as const),
 	options: (query: ProductOptionsQuery) =>
 		[PRODUCTS, "options", query] as const,
 };

@@ -23,17 +23,19 @@ export function FavoritesPage() {
 	return (
 		<>
 			<h1 className="mb-6 text-3xl font-bold">Favoritos</h1>
-			{error ? (
-				<RetryAlert
-					message={error.message}
-					onRetry={() => (isFetchNextPageError ? fetchNextPage() : refetch())}
-				/>
+			{error && !isFetchNextPageError ? (
+				<RetryAlert message={error.message} onRetry={refetch} />
 			) : !data ? (
 				<Spinner />
 			) : !isEmpty(data) ? (
 				<>
 					<ProductGrid products={data} onReset={refetch} />
-					{hasNextPage && !isFetching && <LoadMore onLoad={fetchNextPage} />}
+					{hasNextPage && !isFetching && !error && (
+						<LoadMore onLoad={fetchNextPage} />
+					)}
+					{isFetchNextPageError && (
+						<RetryAlert message={error.message} onRetry={fetchNextPage} />
+					)}
 				</>
 			) : (
 				<div className="grid justify-items-center gap-4 py-16">

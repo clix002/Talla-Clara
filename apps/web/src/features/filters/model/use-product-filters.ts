@@ -7,16 +7,30 @@ export type FilterPath = "/" | "/fitting-room";
 
 export function useProductFilters(path: FilterPath) {
 	const route = getRouteApi(path);
-	const filters = route.useSearch();
+	const { page, ...filters } = route.useSearch();
 	const navigate = route.useNavigate();
 	const { search, ...selected } = filters;
 	const hasFilters = !isEmpty(omitBy(selected, isUndefined));
 
 	function updateFilters(changes: ProductsSearch, replace = false) {
 		return navigate({
-			search: (previous) => ({ ...previous, ...changes }),
+			search: (previous) => ({
+				...previous,
+				...changes,
+				page: changes.page,
+			}),
 			replace,
 			resetScroll: false,
+		});
+	}
+
+	function setPage(nextPage: number) {
+		return navigate({
+			search: (previous) => ({
+				...previous,
+				page: nextPage > 1 ? nextPage : undefined,
+			}),
+			resetScroll: true,
 		});
 	}
 
@@ -28,5 +42,13 @@ export function useProductFilters(path: FilterPath) {
 		return navigate({ search: {}, resetScroll: false });
 	}
 
-	return { filters, updateFilters, clearFilters, resetFilters, hasFilters };
+	return {
+		filters,
+		page: page ?? 1,
+		setPage,
+		updateFilters,
+		clearFilters,
+		resetFilters,
+		hasFilters,
+	};
 }
