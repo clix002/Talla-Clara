@@ -3,16 +3,11 @@ import {
 	signUpSchema,
 } from "@talla-clara/shared/schemas/auth.schema";
 import { Button } from "@talla-clara/ui/components/button";
-import {
-	Field,
-	FieldError,
-	FieldGroup,
-	FieldLabel,
-} from "@talla-clara/ui/components/field";
-import { Input } from "@talla-clara/ui/components/input";
+import { FieldError, FieldGroup } from "@talla-clara/ui/components/field";
 import { Spinner } from "@talla-clara/ui/components/spinner";
 import { useForm } from "@tanstack/react-form";
 import { isString } from "es-toolkit";
+import { AuthField } from "@/features/auth/auth-field";
 import { authenticateEmail } from "@/features/auth/authenticate-email";
 
 interface Props {
@@ -47,94 +42,55 @@ export function EmailForm({ register, onSuccess, onSwitch }: Props) {
 			<FieldGroup className="gap-4">
 				{register && (
 					<form.Field name={fieldNames.name}>
-						{(field) => {
-							const invalid = !field.state.meta.isValid;
-							return (
-								<Field data-invalid={invalid} className="gap-1.5">
-									<FieldLabel htmlFor="auth-name">Nombre</FieldLabel>
-									<Input
-										id="auth-name"
-										className="h-11"
-										name={field.name}
-										type="text"
-										autoComplete="name"
-										value={field.state.value}
-										onBlur={field.handleBlur}
-										onChange={(event) => field.handleChange(event.target.value)}
-										aria-invalid={invalid}
-										aria-describedby={invalid ? "auth-name-error" : undefined}
-										required
-									/>
-									{invalid && (
-										<FieldError
-											id="auth-name-error"
-											errors={field.state.meta.errors}
-										/>
-									)}
-								</Field>
-							);
-						}}
+						{(field) => (
+							<AuthField
+								id="auth-name"
+								name={field.name}
+								label="Nombre"
+								type="text"
+								autoComplete="name"
+								value={field.state.value}
+								errors={field.state.meta.errors}
+								isValid={field.state.meta.isValid}
+								onBlur={field.handleBlur}
+								onChange={field.handleChange}
+							/>
+						)}
 					</form.Field>
 				)}
 
 				<form.Field name={fieldNames.email}>
-					{(field) => {
-						const invalid = !field.state.meta.isValid;
-						return (
-							<Field data-invalid={invalid} className="gap-1.5">
-								<FieldLabel htmlFor="auth-email">Correo electrónico</FieldLabel>
-								<Input
-									id="auth-email"
-									className="h-11"
-									name={field.name}
-									type="email"
-									autoComplete="email"
-									value={field.state.value}
-									onBlur={field.handleBlur}
-									onChange={(event) => field.handleChange(event.target.value)}
-									aria-invalid={invalid}
-									aria-describedby={invalid ? "auth-email-error" : undefined}
-									required
-								/>
-								{invalid && (
-									<FieldError
-										id="auth-email-error"
-										errors={field.state.meta.errors}
-									/>
-								)}
-							</Field>
-						);
-					}}
+					{(field) => (
+						<AuthField
+							id="auth-email"
+							name={field.name}
+							label="Correo electrónico"
+							type="email"
+							autoComplete="email"
+							value={field.state.value}
+							errors={field.state.meta.errors}
+							isValid={field.state.meta.isValid}
+							onBlur={field.handleBlur}
+							onChange={field.handleChange}
+						/>
+					)}
 				</form.Field>
 
 				<form.Field name={fieldNames.password}>
-					{(field) => {
-						const invalid = !field.state.meta.isValid;
-						return (
-							<Field data-invalid={invalid} className="gap-1.5">
-								<FieldLabel htmlFor="auth-password">Contraseña</FieldLabel>
-								<Input
-									id="auth-password"
-									className="h-11"
-									name={field.name}
-									type="password"
-									autoComplete={register ? "new-password" : "current-password"}
-									value={field.state.value}
-									onBlur={field.handleBlur}
-									onChange={(event) => field.handleChange(event.target.value)}
-									aria-invalid={invalid}
-									aria-describedby={invalid ? "auth-password-error" : undefined}
-									required
-								/>
-								{invalid && (
-									<FieldError
-										id="auth-password-error"
-										errors={field.state.meta.errors}
-									/>
-								)}
-							</Field>
-						);
-					}}
+					{(field) => (
+						<AuthField
+							id="auth-password"
+							name={field.name}
+							label="Contraseña"
+							type="password"
+							autoComplete={register ? "new-password" : "current-password"}
+							value={field.state.value}
+							errors={field.state.meta.errors}
+							isValid={field.state.meta.isValid}
+							onBlur={field.handleBlur}
+							onChange={field.handleChange}
+						/>
+					)}
 				</form.Field>
 			</FieldGroup>
 			<form.Subscribe selector={(state) => state.errorMap.onSubmit}>

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useAccount } from "@/features/auth/auth-provider";
-import { useChangeFavorite } from "@/features/favorites/api";
+import { useChangeFavorite } from "@/features/favorites/api/use-change-favorite";
 import { takePendingFavorite } from "@/features/favorites/pending-favorite";
 
 export function usePendingFavorite() {

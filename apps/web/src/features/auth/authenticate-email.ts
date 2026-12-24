@@ -17,10 +17,13 @@ export async function authenticateEmail(
 	value: SignInInput | SignUpInput,
 	register: boolean,
 ) {
+	const credentials = register
+		? { register: true as const, data: signUpSchema.parse(value) }
+		: { register: false as const, data: signInSchema.parse(value) };
 	try {
-		const result = register
-			? await authClient.signUp.email(signUpSchema.parse(value))
-			: await authClient.signIn.email(signInSchema.parse(value));
+		const result = credentials.register
+			? await authClient.signUp.email(credentials.data)
+			: await authClient.signIn.email(credentials.data);
 		if (result.error) return authError(result.error.status, register);
 	} catch {
 		return "No pudimos conectarnos. Inténtalo de nuevo.";

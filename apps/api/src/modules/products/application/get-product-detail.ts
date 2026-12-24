@@ -2,11 +2,11 @@ import type { ProductDetail } from "@talla-clara/shared/schemas/product-detail.s
 import { isEmpty } from "es-toolkit/compat";
 import type { UserId } from "@/db/schemas/auth";
 import type { ProductId } from "@/db/schemas/products";
-import { findProductById } from "@/modules/products/infrastructure/repository";
 import {
 	productAssetUrl,
 	productImageUrls,
-} from "@/modules/products/presentation/asset-url";
+} from "@/modules/products/application/asset-url";
+import { findProductById } from "@/modules/products/infrastructure/repository";
 
 export async function getProductDetail(
 	id: ProductId,

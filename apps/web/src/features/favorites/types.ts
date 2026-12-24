@@ -1,8 +1,9 @@
-import type { User } from "@/features/auth/client";
-import type { Product } from "@/features/products/types";
+import { z } from "zod";
 
-export interface ChangeFavorite {
-	productId: Product["id"];
-	userId: User["id"];
-	save: boolean;
-}
+export const changeFavoriteSchema = z.object({
+	productId: z.string(),
+	userId: z.string(),
+	save: z.boolean(),
+});
+
+export type ChangeFavorite = z.infer<typeof changeFavoriteSchema>;

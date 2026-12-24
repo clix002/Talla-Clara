@@ -11,6 +11,15 @@ it("ignora ids en la URL sin perder filtros ni espacios al escribir", () => {
 	);
 });
 
+it("rechaza rangos de precio inválidos sin borrar los demás filtros en silencio", () => {
+	const result = productsSearchSchema.safeParse({
+		categories: ["shirts"],
+		minPriceCents: 500,
+		maxPriceCents: 100,
+	});
+	expect(result.success).toBe(false);
+});
+
 it("recorta la búsqueda en la API", () => {
 	expect(productListQuerySchema.parse({ search: "polo " })).toMatchObject({
 		search: "polo",

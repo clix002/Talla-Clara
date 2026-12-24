@@ -1,3 +1,4 @@
+import { adminUsersListSchema } from "@talla-clara/shared/schemas/admin.schema";
 import { client, withSignal } from "@/lib/api";
 
 interface UsersRequest {
@@ -11,5 +12,5 @@ export async function getUsers({ page, signal }: UsersRequest) {
 		withSignal(signal),
 	);
 	if (!response.ok) throw new Error("No se pudieron cargar los usuarios.");
-	return response.json();
+	return adminUsersListSchema.parse(await response.json());
 }

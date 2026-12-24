@@ -1,4 +1,4 @@
-import type { PageBounds } from "@/db/pagination/paginate";
+import { createPaginator, type PageBounds } from "@/db/pagination/paginate";
 import type { Transaction } from "@/db/read-transaction";
 import { user } from "@/db/schemas/auth";
 
@@ -14,3 +14,5 @@ export async function queryUsers(tx: Transaction) {
 			}),
 	};
 }
+
+export const paginateUsers = createPaginator(queryUsers);

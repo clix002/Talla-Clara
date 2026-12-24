@@ -1,8 +1,21 @@
 import type { Pagination } from "@talla-clara/shared/schemas/pagination.schema";
-import { paginate } from "@/db/pagination/registry";
 import type { UserId } from "@/db/schemas/auth";
-import { toProductList } from "@/modules/products/application/list-products";
+import type { ProductId } from "@/db/schemas/products";
+import {
+	paginateFavoriteProducts,
+	removeFavorite,
+	saveFavorite,
+} from "@/modules/favorites/infrastructure/repository";
+import { toProductList } from "@/modules/products/application/product-mapper";
 
 export async function getFavoriteProducts(userId: UserId, page: Pagination) {
-	return toProductList(await paginate.favorites({ ...page, userId }));
+	return toProductList(await paginateFavoriteProducts({ ...page, userId }));
+}
+
+export function saveProductFavorite(userId: UserId, productId: ProductId) {
+	return saveFavorite(userId, productId);
+}
+
+export function removeProductFavorite(userId: UserId, productId: ProductId) {
+	return removeFavorite(userId, productId);
 }

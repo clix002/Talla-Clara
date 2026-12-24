@@ -4,7 +4,7 @@ import { createMiddleware } from "hono/factory";
 import { auth } from "@/modules/auth/auth";
 
 type Session = typeof auth.$Infer.Session;
-type AuthEnv = { Variables: { user: Session["user"] } };
+export type AuthEnv = { Variables: { user: Session["user"] } };
 
 export async function getViewerId(c: Context) {
 	c.header("Cache-Control", "private, no-store");

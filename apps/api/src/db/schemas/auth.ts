@@ -16,18 +16,22 @@ const timestamps = {
 		.$onUpdate(() => new Date())
 		.notNull(),
 };
-export const user = pgTable("users", {
-	id: text("id").primaryKey(),
-	name: text("name").notNull(),
-	email: text("email").notNull().unique(),
-	emailVerified: boolean("email_verified").default(false).notNull(),
-	image: text("image"),
-	role: text("role").default("user").notNull(),
-	banned: boolean("banned").default(false).notNull(),
-	banReason: text("ban_reason"),
-	banExpires: timestamp("ban_expires", { withTimezone: true }),
-	...timestamps,
-});
+export const user = pgTable(
+	"users",
+	{
+		id: text("id").primaryKey(),
+		name: text("name").notNull(),
+		email: text("email").notNull().unique(),
+		emailVerified: boolean("email_verified").default(false).notNull(),
+		image: text("image"),
+		role: text("role").default("user").notNull(),
+		banned: boolean("banned").default(false).notNull(),
+		banReason: text("ban_reason"),
+		banExpires: timestamp("ban_expires", { withTimezone: true }),
+		...timestamps,
+	},
+	(t) => [index("users_created_at_id_idx").on(t.createdAt.desc(), t.id.desc())],
+);
 const userId = () =>
 	text("user_id")
 		.notNull()

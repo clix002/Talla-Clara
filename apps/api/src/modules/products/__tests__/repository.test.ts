@@ -1,7 +1,7 @@
 import { productListQuerySchema } from "@talla-clara/shared/schemas/product-filters.schema";
 import { sql } from "drizzle-orm";
 import { expect, expectTypeOf, it, vi } from "vitest";
-import { paginate } from "@/db/pagination/registry";
+import { paginateProducts } from "@/modules/products/infrastructure/repository";
 
 const { query, count } = vi.hoisted(() => ({
 	query: vi.fn(),
@@ -30,7 +30,7 @@ function setup(total: number, rows: object[] = []) {
 
 it("aplica la misma búsqueda al listado y al conteo", async () => {
 	setup(13, [{ name: "Polo" }]);
-	const result = await paginate.products(
+	const result = await paginateProducts(
 		productListQuerySchema.parse({ page: "2", pageSize: "12", search: "Polo" }),
 	);
 	expectTypeOf(result.docs[0].name).toBeString();
@@ -46,7 +46,7 @@ it("aplica la misma búsqueda al listado y al conteo", async () => {
 
 it("infers nested relations and keeps a stable sort", async () => {
 	setup(0);
-	const result = await paginate.products(productListQuerySchema.parse({}));
+	const result = await paginateProducts(productListQuerySchema.parse({}));
 	expectTypeOf<
 		(typeof result.docs)[number]["variants"][number]["color"]["name"]
 	>().toBeString();

@@ -1,6 +1,7 @@
 import type { Pagination } from "@talla-clara/shared/schemas/pagination.schema";
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
+import { createPaginator } from "@/db/pagination/paginate";
 import type { Transaction } from "@/db/read-transaction";
 import type { UserId } from "@/db/schemas/auth";
 import { favorites } from "@/db/schemas/favorites";
@@ -21,6 +22,8 @@ export function queryFavoriteProducts(
 		isFavorite: () => sql<boolean>`true`,
 	});
 }
+
+export const paginateFavoriteProducts = createPaginator(queryFavoriteProducts);
 
 export async function saveFavorite(userId: UserId, productId: ProductId) {
 	return db.transaction(async (tx) => {
