@@ -1,41 +1,38 @@
-import {
-	type ProductFilters,
-	productApiFiltersSchema,
-} from "@talla-clara/shared/schemas/product-filters.schema";
+import type { ProductFilters } from "@talla-clara/shared/schemas/product-filters.schema";
 import type { RelationsFilter } from "drizzle-orm";
 import { EmptyFilter } from "drizzle-orm/relations";
 import { isUndefined } from "es-toolkit";
 import { isEmpty } from "es-toolkit/compat";
-import type { z } from "zod";
 import type { relations } from "@/db/relations";
 
-type ProductWhere = RelationsFilter<
+export type ProductWhere = RelationsFilter<
 	typeof relations.products,
 	typeof relations
 >;
 
-export function productFilters(
-	input: z.input<typeof productApiFiltersSchema>,
-): ProductWhere {
-	const filters = productApiFiltersSchema.parse(input);
-	return {
-		id: { in: filters.ids ?? EmptyFilter },
+export type VariantWhere = RelationsFilter<
+	typeof relations.variants,
+	typeof relations
+>;
+
+export function productFilters(filters: ProductFilters) {
+	const variants = variantFilters(filters);
+	const where: ProductWhere = {
 		name: matchName(filters.search),
 		categoryId: { in: filters.categories ?? EmptyFilter },
 		model: { collection: filters.collection ?? EmptyFilter },
-		variants: variantFilters(filters) ?? true,
+		variants: variants ?? true,
 	};
+	return { where, variantWhere: variants };
 }
 
 // Apply the same conditions to product eligibility and the variants returned.
-export function variantFilters({
+function variantFilters({
 	colors = [],
 	sizes = [],
 	minPriceCents,
 	maxPriceCents,
-}: ProductFilters):
-	| RelationsFilter<typeof relations.variants, typeof relations>
-	| undefined {
+}: ProductFilters): VariantWhere | undefined {
 	if (
 		isEmpty(colors) &&
 		isEmpty(sizes) &&

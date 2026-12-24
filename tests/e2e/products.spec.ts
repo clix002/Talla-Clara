@@ -20,13 +20,19 @@ test("devuelve precios, imágenes y opciones sin duplicados", async ({
 		{
 			id: "1",
 			name: "Prueba 100%",
-			variantId: expect.any(Number),
+			isFavorite: false,
+			defaultVariant: {
+				id: expect.any(Number),
+				priceCents: 1000,
+				currency: "PEN",
+				stock: 1,
+				color: { id: "black", name: "Negro", hex: "#000000" },
+				size: { id: "s", label: "S", system: "alpha" },
+			},
 			modelId: "a",
 			slot: "upper",
 			imageUrl: "https://catalog-test.ufs.sh/f/polo.webp",
 			images: {},
-			priceCents: 1000,
-			currency: "PEN",
 			category: { id: "fixtures", name: "Pruebas" },
 			colors: [
 				{ id: "black", name: "Negro", hex: "#000000" },
@@ -57,7 +63,7 @@ test("pagina productos y calcula el precio solo con variantes coincidentes", asy
 	expect(first.docs).toMatchObject([
 		{
 			id: "1",
-			priceCents: 2000,
+			defaultVariant: { priceCents: 2000, stock: 2 },
 			colors: [{ id: "red" }],
 			sizes: [{ id: "m" }],
 		},
@@ -65,17 +71,17 @@ test("pagina productos y calcula el precio solo con variantes coincidentes", asy
 	const detail = await (await request.get("/api/products/1")).json();
 	expect(detail.variants).toContainEqual(
 		expect.objectContaining({
-			id: first.docs[0].variantId,
+			id: first.docs[0].defaultVariant.id,
 			color: expect.objectContaining({ id: "red" }),
 			size: expect.objectContaining({ id: "m" }),
-			priceCents: first.docs[0].priceCents,
+			priceCents: first.docs[0].defaultVariant.priceCents,
 		}),
 	);
 	const second = await (await request.get(`${url}&page=2`)).json();
 	expect(second.info.page).toBe(2);
 	expect(second.info.hasPreviousPage).toBe(true);
 	expect(second.docs).toMatchObject([
-		{ id: "2", priceCents: 1500, imageUrl: null },
+		{ id: "2", defaultVariant: { priceCents: 1500 }, imageUrl: null },
 	]);
 });
 
@@ -117,7 +123,7 @@ test("excluye productos sin variantes antes de paginar y contar", async ({
 	);
 	expect(response.status()).toBe(200);
 	expect(await response.json()).toMatchObject({
-		docs: [{ id: "1", priceCents: 1000, currency: "PEN" }],
+		docs: [{ id: "1", defaultVariant: { priceCents: 1000, currency: "PEN" } }],
 		info: { total: 2, totalPages: 2 },
 	});
 });
@@ -127,7 +133,7 @@ test("filtra por rango de precios y pagina por id", async ({ request }) => {
 		"/api/products?categories=fixtures&minPriceCents=1500&maxPriceCents=2000&pageSize=1",
 	);
 	expect(await response.json()).toMatchObject({
-		docs: [{ id: "1", priceCents: 2000 }],
+		docs: [{ id: "1", defaultVariant: { priceCents: 2000 } }],
 		info: { total: 2 },
 	});
 });

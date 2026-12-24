@@ -20,3 +20,5 @@ export const products = pgTable(
 	},
 	(t) => [unique("products_model_slot").on(t.modelId, t.slot)],
 );
+
+export type ProductId = typeof products.$inferSelect.id;

@@ -1,5 +1,10 @@
 import { Button } from "@talla-clara/ui/components/button";
-import { Link, useLocation, useRouter } from "@tanstack/react-router";
+import {
+	getRouteApi,
+	Link,
+	useLocation,
+	useRouter,
+} from "@tanstack/react-router";
 import { isUndefined } from "es-toolkit";
 import { ArrowLeft } from "lucide-react";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -7,8 +12,20 @@ import { RetryAlert } from "@/components/retry-alert";
 import { useProductQuery } from "@/features/product-detail/api/use-product-query";
 import { ProductInfo } from "@/features/product-detail/components/product-info";
 
+const route = getRouteApi("/products/$productId");
+
 export function ProductDetailPage({ productId }: { productId: string }) {
 	const { history } = useRouter();
+	const { variantId } = route.useSearch();
+	const navigate = route.useNavigate();
+	function selectVariant(variantId: number) {
+		return navigate({
+			search: { variantId },
+			state: true,
+			replace: true,
+			resetScroll: false,
+		});
+	}
 	const initialVariantId = useLocation({
 		select: (location) => location.state.variantId,
 	});
@@ -67,7 +84,8 @@ export function ProductDetailPage({ productId }: { productId: string }) {
 					{product && (
 						<ProductInfo
 							product={product}
-							initialVariantId={initialVariantId}
+							selectedId={variantId ?? initialVariantId}
+							onSelect={selectVariant}
 						/>
 					)}
 				</div>

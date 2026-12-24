@@ -1,18 +1,11 @@
-import {
-	type PaginationInput,
-	paginationSchema,
-} from "@talla-clara/shared/schemas/pagination.schema";
-
-export function parsePage(input: PaginationInput) {
-	const { page, pageSize } = paginationSchema.parse(input);
-	return { page, pageSize, limit: pageSize, offset: (page - 1) * pageSize };
-}
+import type { Pagination } from "@talla-clara/shared/schemas/pagination.schema";
 
 export function pageInfo(
-	{ page, pageSize }: ReturnType<typeof parsePage>,
+	{ page: requestedPage, pageSize }: Pagination,
 	total: number,
 ) {
 	const totalPages = Math.ceil(total / pageSize);
+	const page = Math.min(requestedPage, Math.max(1, totalPages));
 	return {
 		page,
 		pageSize,

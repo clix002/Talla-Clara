@@ -1,13 +1,20 @@
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { Scalar } from "@scalar/hono-api-reference";
 import { HTTPException } from "hono/http-exception";
+import { adminRoutes } from "@/modules/admin/routes";
+import { auth } from "@/modules/auth/auth";
+import { favoriteRoutes } from "@/modules/favorites/presentation/routes";
 import { products } from "@/modules/products/index";
 
-export const app = new OpenAPIHono().route("/api/products", products);
+const api = new OpenAPIHono().route("/api/products", products);
+export const app = api
+	.route("/api/favorites", favoriteRoutes)
+	.route("/api/admin", adminRoutes);
+app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 
 export type AppType = typeof app;
 
-app.doc31("/api/openapi.json", {
+api.doc31("/api/openapi.json", {
 	openapi: "3.1.0",
 	info: { title: "Talla Clara", version: "1.0.0" },
 });

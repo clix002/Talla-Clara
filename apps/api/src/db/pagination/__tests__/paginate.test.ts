@@ -1,39 +1,24 @@
-import { sql } from "drizzle-orm";
-import { expect, expectTypeOf, it, vi } from "vitest";
-import { paginate } from "@/db/pagination/paginate";
+import { paginationSchema } from "@talla-clara/shared/schemas/pagination.schema";
+import { expect, it, vi } from "vitest";
+import { createPaginator } from "@/db/pagination/paginate";
 
-const { query, count } = vi.hoisted(() => ({ query: vi.fn(), count: vi.fn() }));
-vi.mock("@/db/index", () => {
-	const tx = {
-		execute: vi.fn(),
-		query: { products: { findMany: query } },
-		$count: count,
-	};
-	return {
-		db: {
-			transaction: (run: (client: typeof tx) => Promise<unknown>) => run(tx),
-		},
-	};
-});
+vi.mock("@/db/index", () => ({
+	db: {
+		transaction: (run: (tx: { execute: () => void }) => unknown) =>
+			run({ execute: vi.fn() }),
+	},
+}));
 
-function setup(total: number, rows: object[] = []) {
-	query
-		.mockReset()
-		.mockResolvedValueOnce(rows)
-		.mockReturnValueOnce({ getSQL: () => sql`select 1` });
-	count.mockReset().mockResolvedValue(total);
-}
-
-it("preserves the selection and uses the requested limit and offset", async () => {
-	setup(13, [{ name: "Polo" }]);
-	const result = await paginate(
-		"products",
-		{ page: "2", pageSize: "12", search: "Polo" },
-		{ columns: { name: true } },
-	);
-	expectTypeOf(result.items).toEqualTypeOf<{ name: string }[]>();
-	expect(result.items).toEqual([{ name: "Polo" }]);
-	expect(result.pagination).toEqual({
+it("calcula los límites y conserva los parámetros y filas de la consulta", async () => {
+	const params = { page: 2, pageSize: 12 };
+	const docs = [{ id: 1 }];
+	const findMany = vi.fn(async () => docs);
+	const query = vi.fn(async () => ({ findMany, total: 13 }));
+	const result = await createPaginator(query)(params);
+	expect(query).toHaveBeenCalledExactlyOnceWith(expect.anything(), params);
+	expect(findMany).toHaveBeenCalledExactlyOnceWith({ limit: 12, offset: 12 });
+	expect(result.docs).toBe(docs);
+	expect(result.info).toEqual({
 		page: 2,
 		pageSize: 12,
 		total: 13,
@@ -41,12 +26,6 @@ it("preserves the selection and uses the requested limit and offset", async () =
 		hasNextPage: false,
 		hasPreviousPage: true,
 	});
-	expect(query).toHaveBeenNthCalledWith(
-		1,
-		expect.objectContaining({ limit: 12, offset: 12, orderBy: { id: "asc" } }),
-	);
-	expect(query.mock.calls[0][0].where).toBe(query.mock.calls[1][0].where);
-	expect(query.mock.calls[0][0].where.name).toEqual({ ilike: "%Polo%" });
 });
 
 it.each([
@@ -56,8 +35,11 @@ it.each([
 ] as const)(
 	"uses defaults for %i results",
 	async (total, totalPages, hasNextPage) => {
-		setup(total);
-		const { pagination } = await paginate("products", {});
+		const paginate = createPaginator(async () => ({
+			findMany: async () => [],
+			total,
+		}));
+		const { info: pagination } = await paginate(paginationSchema.parse({}));
 		expect(pagination).toEqual({
 			page: 1,
 			pageSize: 12,
@@ -69,51 +51,24 @@ it.each([
 	},
 );
 
-it("retains the total beyond the last page", async () => {
-	setup(2);
-	const result = await paginate("products", { page: 3 });
-	expect(result.items).toEqual([]);
-	expect(result.pagination).toMatchObject({
-		total: 2,
-		totalPages: 1,
-		hasNextPage: false,
-	});
-});
-
 it.each([
-	{ page: 0 },
-	{ page: -1 },
-	{ page: "1.5" },
-	{ pageSize: "" },
-	{ pageSize: 101 },
-])("rejects invalid input before executing queries %o", async (input) => {
-	setup(0);
-	await expect(paginate("products", input)).rejects.toThrow();
-	expect(query).not.toHaveBeenCalled();
-});
-
-it("infers nested relations and keeps a stable sort", async () => {
-	setup(0);
-	const result = await paginate(
-		"products",
-		{},
-		{
-			columns: { name: true },
-			with: {
-				variants: {
-					columns: { id: true },
-					with: { color: { columns: { name: true } } },
-				},
-			},
-		},
-	);
-	expectTypeOf<
-		(typeof result.items)[number]["variants"][number]["color"]
-	>().toEqualTypeOf<{
-		name: string;
-	}>();
-	expect(query).toHaveBeenNthCalledWith(
-		1,
-		expect.objectContaining({ orderBy: { id: "asc" } }),
-	);
-});
+	[0, 1, 0, 0],
+	[12, 1, 1, 0],
+	[13, 2, 2, 12],
+])(
+	"ajusta la página al último rango válido con %i registros",
+	async (total, page, totalPages, offset) => {
+		const findMany = vi.fn(async () => (total ? [{ id: total }] : []));
+		const paginate = createPaginator(async () => ({ findMany, total }));
+		const result = await paginate({ page: 99, pageSize: 12 });
+		expect(findMany).toHaveBeenCalledExactlyOnceWith({ limit: 12, offset });
+		expect(result.info).toMatchObject({
+			page,
+			total,
+			totalPages,
+			hasNextPage: false,
+			hasPreviousPage: page > 1,
+		});
+		expect(result.docs).toEqual(total ? [{ id: total }] : []);
+	},
+);

@@ -1,17 +1,20 @@
+import { productListQuerySchema } from "@talla-clara/shared/schemas/product-filters.schema";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { expect, it } from "vitest";
-import { buildFilters } from "@/db/filters/registry";
 import { relations } from "@/db/relations";
+import { productFilters } from "@/modules/products/infrastructure/filters";
 
 const db = drizzle.mock({ relations });
 
 it("ignores empty selections and blank search terms", () => {
-	const where = buildFilters("products", {
-		search: "  ",
-		colors: [],
-		categories: [],
-		sizes: [],
-	});
+	const { where } = productFilters(
+		productListQuerySchema.parse({
+			search: "  ",
+			colors: [],
+			categories: [],
+			sizes: [],
+		}),
+	);
 	const query = db.query.products.findMany({ where }).toSQL();
 	expect(query.sql.match(/exists/gi)).toHaveLength(1);
 	expect(query.sql).toContain('"product_id"');
@@ -19,7 +22,7 @@ it("ignores empty selections and blank search terms", () => {
 });
 
 it("matches colors and sizes within a single variant", () => {
-	const where = buildFilters("products", {
+	const { where } = productFilters({
 		colors: ["red", "black"],
 		sizes: ["m"],
 	});
@@ -31,11 +34,13 @@ it("matches colors and sizes within a single variant", () => {
 });
 
 it("combines product and model filters and escapes search wildcards", () => {
-	const where = buildFilters("products", {
-		search: " 50%_ ",
-		categories: ["shirts"],
-		collection: "men",
-	});
+	const { where } = productFilters(
+		productListQuerySchema.parse({
+			search: " 50%_ ",
+			categories: ["shirts"],
+			collection: "men",
+		}),
+	);
 
 	const { sql, params } = db.query.products.findMany({ where }).toSQL();
 	expect(sql).toContain('"model_id"');
@@ -43,7 +48,7 @@ it("combines product and model filters and escapes search wildcards", () => {
 });
 
 it("applies both price bounds to the same variant as color and size", () => {
-	const where = buildFilters("products", {
+	const { where } = productFilters({
 		colors: ["red"],
 		sizes: ["m"],
 		minPriceCents: 0,
@@ -59,7 +64,7 @@ it("applies both price bounds to the same variant as color and size", () => {
 
 it("rejects inverted price ranges", () => {
 	expect(() =>
-		buildFilters("products", { minPriceCents: 500, maxPriceCents: 400 }),
+		productListQuerySchema.parse({ minPriceCents: 500, maxPriceCents: 400 }),
 	).toThrow();
 });
 
@@ -68,7 +73,7 @@ it.each([
 	[{ maxPriceCents: 0 }, [0]],
 	[{ minPriceCents: 500, maxPriceCents: 500 }, [500, 500]],
 ] as const)("preserves valid price bounds %o", (input, expected) => {
-	const where = buildFilters("products", input);
+	const { where } = productFilters(input);
 	expect(db.query.products.findMany({ where }).toSQL().params).toEqual(
 		expected,
 	);

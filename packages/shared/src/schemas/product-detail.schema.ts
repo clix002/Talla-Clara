@@ -1,15 +1,15 @@
 import {
 	collections,
-	colorSchema,
-	currency,
 	id,
-	priceCents,
 	productSchema,
-	sizeSchema,
+	productVariantSchema,
 	variantId,
 } from "@talla-clara/shared/schemas/product.schema";
 import { productMeasurementsSchema } from "@talla-clara/shared/schemas/product-measurements.schema";
 import { z } from "zod";
+export const productDetailSearchSchema = z.object({
+	variantId: variantId.optional().catch(undefined),
+});
 export const productDetailParamsSchema = z.object({ productId: id });
 export const productDetailSchema = productSchema.extend({
 	measurements: productMeasurementsSchema,
@@ -19,18 +19,7 @@ export const productDetailSchema = productSchema.extend({
 		zonesUrl: z.url(),
 	}),
 	description: z.string(),
-	variants: z
-		.array(
-			z.object({
-				id: variantId,
-				color: colorSchema,
-				size: sizeSchema,
-				priceCents,
-				currency,
-				stock: z.int32().nonnegative(),
-			}),
-		)
-		.min(1),
+	variants: z.array(productVariantSchema).min(1),
 });
 export type ProductDetail = z.infer<typeof productDetailSchema>;
 export type ProductVariant = ProductDetail["variants"][number];

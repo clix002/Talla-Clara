@@ -1,5 +1,6 @@
 import { defineRelationsPart } from "drizzle-orm";
 import { categories } from "@/db/schemas/categories";
+import { favorites } from "@/db/schemas/favorites";
 import { models } from "@/db/schemas/models";
 import { productImages } from "@/db/schemas/product-images";
 import { productMeasurements } from "@/db/schemas/product-measurements";
@@ -9,6 +10,7 @@ import { variants } from "@/db/schemas/variants";
 export const productsRelations = defineRelationsPart(
 	{
 		products,
+		favorites,
 		models,
 		categories,
 		variants,
@@ -16,6 +18,13 @@ export const productsRelations = defineRelationsPart(
 		productMeasurements,
 	},
 	(r) => ({
+		favorites: {
+			product: r.one.products({
+				from: r.favorites.productId,
+				to: r.products.id,
+				optional: false,
+			}),
+		},
 		productMeasurements: {
 			product: r.one.products({
 				from: r.productMeasurements.productId,
@@ -31,6 +40,10 @@ export const productsRelations = defineRelationsPart(
 			}),
 		},
 		products: {
+			favorites: r.many.favorites({
+				from: r.products.id,
+				to: r.favorites.productId,
+			}),
 			model: r.one.models({
 				from: r.products.modelId,
 				to: r.models.id,

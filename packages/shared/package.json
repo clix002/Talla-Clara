@@ -3,6 +3,7 @@
 	"private": true,
 	"type": "module",
 	"exports": {
+		"./schemas/auth.schema": "./src/schemas/auth.schema.ts",
 		"./size-config": "./src/size-config.ts",
 		"./utils/nullable": "./src/utils/nullable.ts",
 		"./schemas/query.schema": "./src/schemas/query.schema.ts",
