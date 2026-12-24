@@ -1,6 +1,6 @@
 import { paginationSchema } from "@talla-clara/shared/schemas/pagination.schema";
 import { expect, expectTypeOf, it, vi } from "vitest";
-import { paginate } from "@/db/pagination/registry";
+import { paginateUsers } from "@/modules/admin/repository";
 
 const { users, count } = vi.hoisted(() => ({
 	users: vi.fn(),
@@ -20,7 +20,7 @@ vi.mock("@/db/index", () => {
 });
 
 it("pagina los usuarios con las columnas públicas y los más recientes primero", async () => {
-	expectTypeOf<keyof Parameters<typeof paginate.users>[0]>().toEqualTypeOf<
+	expectTypeOf<keyof Parameters<typeof paginateUsers>[0]>().toEqualTypeOf<
 		"page" | "pageSize"
 	>();
 	const user = {
@@ -31,7 +31,7 @@ it("pagina los usuarios con las columnas públicas y los más recientes primero"
 	};
 	users.mockResolvedValueOnce([user]);
 	count.mockResolvedValueOnce(13);
-	const { docs, info } = await paginate.users(
+	const { docs, info } = await paginateUsers(
 		paginationSchema.parse({ page: 2, pageSize: 12 }),
 	);
 	expectTypeOf(docs).toEqualTypeOf<(typeof user)[]>();

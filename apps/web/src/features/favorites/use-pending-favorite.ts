@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useAccount } from "@/features/auth/auth-provider";
-import { useChangeFavorite } from "@/features/favorites/api";
+import { useChangeFavorite } from "@/features/favorites/api/use-change-favorite";
 import { takePendingFavorite } from "@/features/favorites/pending-favorite";
 
 export function usePendingFavorite() {
@@ -9,8 +9,8 @@ export function usePendingFavorite() {
 	const userId = user?.id;
 
 	useEffect(() => {
-		if (loading) return;
+		if (loading || !userId) return;
 		const productId = takePendingFavorite();
-		if (userId && productId) mutate({ userId, productId, save: true });
+		if (productId) mutate({ userId, productId, save: true });
 	}, [loading, userId, mutate]);
 }

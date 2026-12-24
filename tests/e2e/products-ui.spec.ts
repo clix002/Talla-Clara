@@ -21,41 +21,30 @@ test("conserva filtros múltiples en la URL y permite limpiarlos", async ({
 	await expect(grid.locator('[data-slot="card"]')).toHaveCount(12);
 });
 
-test("carga la página siguiente al hacer scroll y permite abrir las tarjetas", async ({
+test("pagina con botones Anterior y Siguiente y conserva la página en la URL", async ({
 	page,
 }) => {
-	let release = () => {};
-	const delayed = new Promise<void>((resolve) => {
-		release = resolve;
-	});
-	await page.route("**/api/products?page=2", async (route) => {
-		await delayed;
-		await route.continue();
-	});
 	await page.goto("/");
 	const grid = page.getByRole("region", { name: "Productos", exact: true });
+	const pagination = page.getByRole("navigation", { name: "Paginación" });
 	await expect(grid.locator('[data-slot="card"]')).toHaveCount(12);
+	await expect(pagination.getByText("Página 1 de 2")).toBeVisible();
 	await expect(
-		page.getByRole("button", { name: "Cargar más productos" }),
-	).toHaveCount(0);
-	const loader = page
-		.getByRole("status")
-		.filter({ hasText: "Cargando más productos" });
-	await expect(loader).toHaveCount(0);
-	await page.keyboard.press("End");
-	try {
-		await expect(loader).toBeVisible();
-		await expect(grid.locator('[data-slot="card"]')).toHaveCount(12);
-	} finally {
-		release();
-	}
-	await expect(loader).toHaveCount(0);
-	await expect(grid.locator('[data-slot="card"]')).toHaveCount(20);
-	await expect(grid.locator("img")).toHaveCount(19);
+		pagination.getByRole("button", { name: "Anterior" }),
+	).toBeDisabled();
+	await pagination.getByRole("button", { name: "Siguiente" }).click();
+	await expect(page).toHaveURL(/page=2/);
+	await expect(pagination.getByText("Página 2 de 2")).toBeVisible();
+	await expect(grid.locator('[data-slot="card"]')).toHaveCount(8);
 	await expect(
-		page.getByRole("button", { name: "Cargar más productos" }),
-	).toHaveCount(0);
-	await expect(grid.getByRole("link")).toHaveCount(20);
+		pagination.getByRole("button", { name: "Siguiente" }),
+	).toBeDisabled();
+	await page.reload();
+	await expect(page).toHaveURL(/page=2/);
+	await expect(grid.locator('[data-slot="card"]')).toHaveCount(8);
+	await page.goBack();
+	await expect(page).not.toHaveURL(/page=2/);
+	await expect(grid.locator('[data-slot="card"]')).toHaveCount(12);
 	await expect(grid.getByText("Marrón", { exact: true })).toHaveCount(0);
 	await expect(page.getByRole("combobox")).toHaveCount(0);
 	await expect(
@@ -67,7 +56,7 @@ test("carga la página siguiente al hacer scroll y permite abrir las tarjetas", 
 	await expect(page).toHaveURL(/\/products\/05-upper$/);
 	await page.goBack();
 	await expect(page).toHaveURL(url);
-	await expect(grid.getByRole("link")).toHaveCount(20);
+	await expect(grid.getByRole("link")).toHaveCount(12);
 	const clear = page.getByRole("button", { name: "Limpiar filtros" });
 	await expect(clear).toHaveCount(0);
 	await page.getByRole("searchbox").fill("polo azul");
@@ -190,29 +179,22 @@ test("descarta la búsqueda anterior aunque su respuesta llegue al final", async
 	await expect(page.locator('[data-slot="card"]')).toHaveCount(1);
 });
 
-test("conserva la primera página y reintenta solo la segunda si falla", async ({
-	page,
-}) => {
+test("permite reintentar si falla la segunda página", async ({ page }) => {
 	let fail = true;
-	let firstPageRequests = 0;
-	await page.route("**/api/products?*", (route) => {
-		const current = new URL(route.request().url()).searchParams.get("page");
-		if (current === "1") firstPageRequests++;
-		if (current === "2" && fail) return route.fulfill({ status: 500 });
+	await page.route("**/api/products?page=2", (route) => {
+		if (fail) return route.fulfill({ status: 500 });
 		return route.continue();
 	});
 	await page.goto("/");
 	const cards = page.locator('[data-slot="card"]');
 	await expect(cards).toHaveCount(12);
-	const initialRequests = firstPageRequests;
-	await page.keyboard.press("End");
+	await page.getByRole("button", { name: "Siguiente" }).click();
+	await expect(page).toHaveURL(/page=2/);
 	const alert = page.getByRole("alert");
-	await expect(alert).toContainText("No se pudieron cargar más productos");
-	await expect(cards).toHaveCount(12);
+	await expect(alert).toContainText("No se pudieron cargar los productos");
 	fail = false;
 	await page.getByRole("button", { name: "Reintentar" }).click();
-	await expect(cards).toHaveCount(20);
-	expect(firstPageRequests).toBe(initialRequests);
+	await expect(cards).toHaveCount(8);
 	await expect(alert).toHaveCount(0);
 });
 
@@ -345,7 +327,7 @@ test("distingue el precio seleccionado de los extremos del slider", async ({
 	await expect(price).toHaveText(/S\/\s*1 – S\/\s*115/);
 });
 
-test("reemplaza la última página si el catálogo se reduce durante el scroll", async ({
+test("muestra la última página válida si el catálogo se reduce", async ({
 	page,
 }) => {
 	await page.route("**/api/products?page=2", async (route) => {
@@ -356,15 +338,19 @@ test("reemplaza la última página si el catálogo se reduce durante el scroll",
 		await route.fulfill({
 			json: {
 				docs: docs.slice(0, 10),
-				info: { ...info, total: 10, totalPages: 1, hasNextPage: false },
+				info: {
+					...info,
+					page: 1,
+					total: 10,
+					totalPages: 1,
+					hasNextPage: false,
+				},
 			},
 		});
 	});
-	await page.goto("/");
+	await page.goto("/?page=2");
 	const cards = page
 		.getByRole("region", { name: "Productos", exact: true })
 		.locator('[data-slot="card"]');
-	await expect(cards).toHaveCount(12);
-	await page.keyboard.press("End");
 	await expect(cards).toHaveCount(10);
 });

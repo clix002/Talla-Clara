@@ -4,18 +4,30 @@ import { createMiddleware } from "hono/factory";
 import { auth } from "@/modules/auth/auth";
 
 type Session = typeof auth.$Infer.Session;
-type AuthEnv = { Variables: { user: Session["user"] } };
+export type AuthEnv = { Variables: { user: Session["user"] } };
+
+async function getSession(c: Context) {
+	const { headers, response } = await auth.api.getSession({
+		headers: c.req.raw.headers,
+		returnHeaders: true,
+	});
+	headers.forEach((value, key) => {
+		if (key.toLowerCase() === "set-cookie")
+			c.header(key, value, { append: true });
+	});
+	return response;
+}
 
 export async function getViewerId(c: Context) {
 	c.header("Cache-Control", "private, no-store");
 	if (!c.req.header("cookie")) return;
-	const session = await auth.api.getSession({ headers: c.req.raw.headers });
+	const session = await getSession(c);
 	return session?.user.id;
 }
 
 export const requireAuth = createMiddleware<AuthEnv>(async (c, next) => {
 	c.header("Cache-Control", "private, no-store");
-	const session = await auth.api.getSession({ headers: c.req.raw.headers });
+	const session = await getSession(c);
 	if (!session) return c.json({ error: "Inicia sesión para continuar." }, 401);
 	c.set("user", session.user);
 	await next();

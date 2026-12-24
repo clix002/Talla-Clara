@@ -1,4 +1,4 @@
-import { pgTable, text, unique } from "drizzle-orm/pg-core";
+import { index, pgTable, text, unique } from "drizzle-orm/pg-core";
 import { categories } from "@/db/schemas/categories";
 import { slot } from "@/db/schemas/enum";
 import { models } from "@/db/schemas/models";
@@ -18,7 +18,10 @@ export const products = pgTable(
 		slot: slot("slot").notNull(),
 		imageKey: text("image_key"),
 	},
-	(t) => [unique("products_model_slot").on(t.modelId, t.slot)],
+	(t) => [
+		unique("products_model_slot").on(t.modelId, t.slot),
+		index("products_category_idx").on(t.categoryId),
+	],
 );
 
 export type ProductId = typeof products.$inferSelect.id;

@@ -14,7 +14,7 @@ export const auth = betterAuth({
 	appName: "Talla Clara",
 	baseURL,
 	secret,
-	database: drizzleAdapter(db, { provider: "pg", schema }),
+	database: drizzleAdapter(db, { provider: "pg", schema, transaction: true }),
 	emailAndPassword: { enabled: true },
 	plugins: [admin()],
 	hooks: { before: validateCredentials },

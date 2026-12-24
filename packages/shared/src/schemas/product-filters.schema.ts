@@ -40,10 +40,12 @@ export const productFiltersSchema = apiFilters.refine(
 export type ProductFilters = z.output<typeof productFiltersSchema>;
 
 export const productsSearchSchema = apiFilters
-	.extend({ search: z.string().optional() })
+	.extend({
+		search: z.string().optional(),
+		page: queryInteger.pipe(z.number().positive()).optional(),
+	})
 	.strip()
-	.refine(validPriceRange, priceRangeError)
-	.catch({});
+	.refine(validPriceRange, priceRangeError);
 export type ProductsSearch = z.infer<typeof productsSearchSchema>;
 
 const queryList = z

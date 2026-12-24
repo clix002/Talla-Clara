@@ -1,5 +1,6 @@
 import { useAccount } from "@/features/auth/auth-provider";
-import { useChangeFavorite, useFavoriteChange } from "@/features/favorites/api";
+import { useChangeFavorite } from "@/features/favorites/api/use-change-favorite";
+import { useFavoriteChange } from "@/features/favorites/api/use-favorite-change";
 import {
 	clearPendingFavorite,
 	rememberFavorite,

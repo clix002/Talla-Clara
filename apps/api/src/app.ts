@@ -6,10 +6,11 @@ import { auth } from "@/modules/auth/auth";
 import { favoriteRoutes } from "@/modules/favorites/presentation/routes";
 import { products } from "@/modules/products/index";
 
-const api = new OpenAPIHono().route("/api/products", products);
-export const app = api
+const api = new OpenAPIHono()
+	.route("/api/products", products)
 	.route("/api/favorites", favoriteRoutes)
 	.route("/api/admin", adminRoutes);
+export const app = api;
 app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 
 export type AppType = typeof app;

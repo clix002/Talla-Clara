@@ -2,7 +2,7 @@ import type { Pagination } from "@talla-clara/shared/schemas/pagination.schema";
 import type { ProductFilters } from "@talla-clara/shared/schemas/product-filters.schema";
 import { type SQL, sql } from "drizzle-orm";
 import { db } from "@/db";
-import type { PageBounds } from "@/db/pagination/paginate";
+import { createPaginator, type PageBounds } from "@/db/pagination/paginate";
 import type { Transaction } from "@/db/read-transaction";
 import type { UserId } from "@/db/schemas/auth";
 import type { ProductId, products } from "@/db/schemas/products";
@@ -27,6 +27,8 @@ export function queryProducts(tx: Transaction, params: ProductPage) {
 		isFavorite: favoriteStatus(params.viewerId),
 	});
 }
+
+export const paginateProducts = createPaginator(queryProducts);
 
 interface ProductSelection {
 	where: ProductWhere;

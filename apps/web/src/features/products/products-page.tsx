@@ -1,9 +1,8 @@
-import { Spinner } from "@talla-clara/ui/components/spinner";
 import { SiteHeader } from "@/components/layout/site-header";
-import { LoadMore } from "@/components/load-more";
+import { PaginationControls } from "@/components/pagination-controls";
 import { RetryAlert } from "@/components/retry-alert";
 import { FiltersLayout, useFilters } from "@/features/filters";
-import { useProductsQuery } from "@/features/products/api/use-products-query";
+import { useProductsPageQuery } from "@/features/products/api/use-products-page-query";
 import { ProductGrid } from "@/features/products/components/product-grid";
 
 function resultsMessage(loading: boolean, count: number) {
@@ -13,18 +12,10 @@ function resultsMessage(loading: boolean, count: number) {
 }
 
 export function ProductsPage() {
-	const { filters, resetFilters } = useFilters();
-	const {
-		data: products,
-		error,
-		isPending,
-		isFetching,
-		canLoadMore,
-		isFetchingNextPage,
-		isFetchNextPageError,
-		fetchNextPage,
-		refetch,
-	} = useProductsQuery(filters);
+	const { filters, page, setPage, resetFilters } = useFilters();
+	const { data, error, isPending, isFetching, isPlaceholderData, refetch } =
+		useProductsPageQuery(filters, page);
+	const products = data?.docs;
 
 	return (
 		<>
@@ -35,31 +26,23 @@ export function ProductsPage() {
 						{isPending && "Cargando productos…"}
 						{!error &&
 							!isPending &&
-							!isFetchingNextPage &&
 							resultsMessage(isFetching, products?.length ?? 0)}
 					</p>
 					<div aria-busy={isFetching}>
 						{(isPending || products) && (
 							<ProductGrid products={products} onReset={resetFilters} />
 						)}
-						{canLoadMore && <LoadMore onLoad={fetchNextPage} />}
-						{isFetchingNextPage && (
-							<div role="status" className="flex justify-center py-6">
-								<Spinner
-									aria-hidden="true"
-									className="size-6 motion-reduce:animate-none"
-								/>
-								<span className="sr-only">Cargando más productos…</span>
-							</div>
+						{data && !error && (
+							<PaginationControls
+								info={data.info}
+								onPageChange={setPage}
+								disabled={isFetching || isPlaceholderData}
+							/>
 						)}
 						{error && !isFetching && (
 							<RetryAlert
-								message={
-									isFetchNextPageError
-										? "No se pudieron cargar más productos."
-										: "No se pudieron cargar los productos."
-								}
-								onRetry={isFetchNextPageError ? fetchNextPage : refetch}
+								message="No se pudieron cargar los productos."
+								onRetry={refetch}
 							/>
 						)}
 					</div>
