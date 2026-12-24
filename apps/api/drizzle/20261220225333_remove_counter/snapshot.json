@@ -1,0 +1,39 @@
+{
+	"type": "diff",
+	"version": "10",
+	"dialect": "postgres",
+	"id": "a297fae0-0fcc-43fc-ae8a-1cc0a413821b",
+	"prevIds": ["93ee25f7-a6e5-44b3-991c-a334d0f1d0b0"],
+	"footprints": [
+		{
+			"statementType": "drop_table",
+			"statementTarget": ["table", "public", "counters"],
+			"writes": [
+				"s|tbl|public.counters",
+				"n|tbl|public.counters",
+				"e|tbl|public.counters",
+				"n|rel|public.counters",
+				"n|type|public.counters"
+			],
+			"reads": ["n|sch|public"]
+		}
+	],
+	"deltas": [
+		{
+			"op": "drop",
+			"key": "tables\u0000[\"public\",\"counters\"]"
+		},
+		{
+			"op": "drop",
+			"key": "columns\u0000[\"public\",\"counters\",\"id\"]"
+		},
+		{
+			"op": "drop",
+			"key": "columns\u0000[\"public\",\"counters\",\"value\"]"
+		},
+		{
+			"op": "drop",
+			"key": "pks\u0000[\"public\",\"counters\",\"counters_pkey\"]"
+		}
+	]
+}

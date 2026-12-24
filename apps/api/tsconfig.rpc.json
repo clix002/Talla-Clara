@@ -1,0 +1,9 @@
+{
+	"extends": "./tsconfig.build.json",
+	"compilerOptions": {
+		"composite": true,
+		"emitDeclarationOnly": true,
+		"outDir": "./node_modules/.tmp/rpc",
+		"tsBuildInfoFile": "./node_modules/.tmp/rpc.tsbuildinfo"
+	}
+}

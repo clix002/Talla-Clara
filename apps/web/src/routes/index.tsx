@@ -1,9 +1,16 @@
+import { productsSearchSchema } from "@talla-clara/shared/schemas/product-filters.schema";
 import { createRoute } from "@tanstack/react-router";
-import { CounterCard } from "@/features/counter";
-import { rootRoute } from "./root";
+import { FiltersProvider } from "@/features/filters";
+import { ProductsPage } from "@/features/products";
+import { rootRoute } from "@/routes/root";
 
 export const indexRoute = createRoute({
 	getParentRoute: () => rootRoute,
 	path: "/",
-	component: CounterCard,
+	validateSearch: productsSearchSchema,
+	component: () => (
+		<FiltersProvider path="/">
+			<ProductsPage />
+		</FiltersProvider>
+	),
 });

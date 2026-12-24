@@ -1,4 +1,4 @@
-import { databaseEnv } from "../config/env.js";
+import { databaseEnv } from "@/config/env";
 
 export function databaseConfig() {
 	const env = databaseEnv.parse(process.env);

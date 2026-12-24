@@ -3,12 +3,20 @@
 	"private": true,
 	"type": "module",
 	"exports": {
-		"./schemas/counter": "./src/schemas/counter.ts"
+		"./schemas/admin.schema": "./src/schemas/admin.schema.ts",
+		"./schemas/auth.schema": "./src/schemas/auth.schema.ts",
+		"./size-config": "./src/size-config.ts",
+		"./utils/nullable": "./src/utils/nullable.ts",
+		"./schemas/query.schema": "./src/schemas/query.schema.ts",
+		"./schemas/product.schema": "./src/schemas/product.schema.ts",
+		"./schemas/product-*.schema": "./src/schemas/product-*.schema.ts",
+		"./schemas/pagination.schema": "./src/schemas/pagination.schema.ts"
 	},
 	"scripts": {
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
+		"es-toolkit": "1.54.0",
 		"zod": "catalog:"
 	},
 	"devDependencies": {

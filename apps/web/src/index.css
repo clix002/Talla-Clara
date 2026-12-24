@@ -1,1 +1,71 @@
+@import "@fontsource-variable/inter";
 @import "@talla-clara/ui/globals.css";
+
+@theme {
+	--font-sans: "Inter Variable", sans-serif;
+	--color-brand: #bffa58;
+}
+
+:root {
+	--foreground: #171916;
+	--primary: var(--foreground);
+	--card-foreground: var(--foreground);
+	--muted-foreground: #61665e;
+	--muted: #f4f5f3;
+	--border: #dfe3dc;
+	--input: var(--border);
+
+	--header-height: 3.5rem;
+	--header-offset: var(--header-height);
+	scroll-padding-top: calc(var(--header-height) + 7rem);
+
+	@variant md {
+		--header-height: 4rem;
+	}
+}
+
+@layer base {
+	button:not(:disabled),
+	[role="combobox"] {
+		@apply cursor-pointer;
+	}
+
+	:focus-visible {
+		@apply outline-2 outline-offset-3 outline-foreground;
+	}
+}
+
+@utility page-width {
+	padding-inline: clamp(1rem, 3.125vw, 4rem);
+}
+
+@layer components {
+	.site-header,
+	.sticky-controls {
+		@apply sticky;
+
+		@variant motion-safe {
+			transition:
+				top 160ms ease-out,
+				max-height 160ms ease-out;
+		}
+	}
+
+	.site-header {
+		@apply top-0 z-30 border-b bg-background;
+		height: var(--header-height);
+
+		&[data-hidden="true"] {
+			top: calc(-1 * var(--header-height));
+
+			& + main {
+				--header-offset: 0px;
+			}
+		}
+	}
+
+	.sticky-controls {
+		top: var(--header-offset);
+		padding-top: clamp(1rem, 2vw, 1.5rem);
+	}
+}

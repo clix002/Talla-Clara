@@ -1,4 +1,8 @@
+import {
+	collections,
+	productSlots,
+} from "@talla-clara/shared/schemas/product.schema";
 import { pgEnum } from "drizzle-orm/pg-core";
 
-export const collection = pgEnum("collection", ["hombre", "mujer"]);
-export const slot = pgEnum("slot", ["upper", "lower", "footwear"]);
+export const collection = pgEnum("collection", collections);
+export const slot = pgEnum("slot", productSlots);

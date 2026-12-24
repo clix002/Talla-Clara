@@ -1,12 +1,20 @@
 import { HTTPException } from "hono/http-exception";
 import { testClient } from "hono/testing";
 import { expect, it, vi } from "vitest";
-import { app } from "./app.js";
-import { readCounter } from "./modules/counter/infrastructure/repository.js";
+import { app } from "@/app";
+import { paginateProducts } from "@/modules/products/infrastructure/repository";
 
-vi.mock("./modules/counter/infrastructure/repository.js", () => ({
-	readCounter: vi.fn(),
-	changeCounter: vi.fn(),
+vi.mock("@/db", () => ({ db: {} }));
+vi.mock("@/modules/auth/auth", () => ({ auth: {} }));
+
+vi.mock("@/modules/products/infrastructure/options", () => ({
+	getProductOptions: vi.fn(),
+}));
+
+vi.mock("@/modules/products/infrastructure/repository", () => ({
+	paginateProducts: vi.fn(),
+	findProductById: vi.fn(),
+	queryProductPage: vi.fn(),
 }));
 
 it("devuelve JSON para rutas desconocidas", async () => {
@@ -16,10 +24,10 @@ it("devuelve JSON para rutas desconocidas", async () => {
 });
 
 it("conserva el estado y el mensaje público de una excepción HTTP", async () => {
-	vi.mocked(readCounter).mockRejectedValueOnce(
+	vi.mocked(paginateProducts).mockRejectedValueOnce(
 		new HTTPException(409, { message: "Conflicto" }),
 	);
-	const res = await testClient(app).api.counter.$get();
+	const res = await testClient(app).api.products.$get({ query: {} });
 	expect(res.status).toBe(409);
 	expect(await res.json()).toEqual({ error: "Conflicto" });
 });
@@ -27,8 +35,10 @@ it("conserva el estado y el mensaje público de una excepción HTTP", async () =
 it("oculta los detalles de errores internos", async () => {
 	const log = vi.spyOn(console, "error").mockImplementation(() => {});
 	try {
-		vi.mocked(readCounter).mockRejectedValueOnce(new Error("detalle interno"));
-		const res = await testClient(app).api.counter.$get();
+		vi.mocked(paginateProducts).mockRejectedValueOnce(
+			new Error("detalle interno"),
+		);
+		const res = await testClient(app).api.products.$get({ query: {} });
 		expect(res.status).toBe(500);
 		expect(await res.json()).toEqual({ error: "Error interno del servidor" });
 	} finally {

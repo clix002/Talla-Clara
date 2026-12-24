@@ -1,0 +1,49 @@
+{
+	"type": "diff",
+	"version": "10",
+	"dialect": "postgres",
+	"id": "93ee25f7-a6e5-44b3-991c-a334d0f1d0b0",
+	"prevIds": ["a508c9f7-7e46-42a5-bae8-0c7bd78f6873"],
+	"footprints": [
+		{
+			"statementType": "alter_check",
+			"statementTarget": ["table", "public", "variants"],
+			"writes": ["s|ck|public.variants.variants_stock_nonnegative"],
+			"reads": [
+				"n|tbl|public.variants",
+				"n|sch|public",
+				"n|col|public.variants.stock",
+				"e|col|public.variants.stock"
+			],
+			"sqlHash": "7a272e6de94bcaa2"
+		},
+		{
+			"statementType": "alter_check",
+			"statementTarget": ["table", "public", "variants"],
+			"writes": ["s|ck|public.variants.variants_price_nonnegative"],
+			"reads": [
+				"n|tbl|public.variants",
+				"n|sch|public",
+				"n|col|public.variants.price_cents",
+				"e|col|public.variants.price_cents"
+			],
+			"sqlHash": "ee6e2c8815011cb8"
+		}
+	],
+	"deltas": [
+		{
+			"op": "alter",
+			"key": "checks\u0000[\"public\",\"variants\",\"variants_stock_nonnegative\"]",
+			"set": {
+				"value": "\"stock\" >= 0"
+			}
+		},
+		{
+			"op": "alter",
+			"key": "checks\u0000[\"public\",\"variants\",\"variants_price_nonnegative\"]",
+			"set": {
+				"value": "\"price_cents\" >= 0"
+			}
+		}
+	]
+}

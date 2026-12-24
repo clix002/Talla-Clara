@@ -13,6 +13,7 @@
 		"db:down": "podman compose down",
 		"db:generate": "pnpm --filter @talla-clara/api db:generate",
 		"db:migrate": "pnpm --filter @talla-clara/api db:migrate",
+		"db:seed": "pnpm --filter @talla-clara/api db:seed",
 		"db:studio": "pnpm --filter @talla-clara/api db:studio",
 		"test": "vitest run",
 		"test:e2e": "pnpm db:up && pnpm --filter web build && playwright test",

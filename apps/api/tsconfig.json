@@ -1,7 +1,9 @@
 {
 	"compilerOptions": {
 		"target": "ES2023",
-		"module": "NodeNext",
+		"module": "ESNext",
+		"moduleResolution": "Bundler",
+		"paths": { "@/*": ["./src/*"] },
 		"strict": true,
 		"verbatimModuleSyntax": true,
 		"types": ["node"],

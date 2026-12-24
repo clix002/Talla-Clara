@@ -3,144 +3,218 @@
 		"id": "05-upper",
 		"name": "Polo gris jaspeado",
 		"slot": "upper",
-		"image": "05-upper.webp",
 		"model": "man-in-t-shirt",
-		"collection": "hombre"
+		"collection": "men",
+		"image": "05-upper-gray.webp",
+		"imageKeys": {
+			"gray": "heCkJQqgIn3yeO3aUYuYIzSXbPfJr5ciLD3s2A0xMByTNuE7"
+		}
 	},
 	{
 		"id": "05-lower",
-		"name": "Jean recto azul oscuro",
+		"name": "Jean recto",
 		"slot": "lower",
-		"image": "05-lower.webp",
 		"model": "man-in-t-shirt",
-		"collection": "hombre"
+		"collection": "men",
+		"image": "05-lower-navy.webp",
+		"imageKeys": {
+			"navy": "heCkJQqgIn3ynygbn4iseWaHt96SrpmqG3LEFNiu5ol1AT4b"
+		}
 	},
 	{
 		"id": "05-footwear",
-		"name": "Zapatillas de gamuza marrón",
+		"name": "Zapatillas de gamuza",
 		"slot": "footwear",
-		"image": "05-footwear.webp",
 		"model": "man-in-t-shirt",
-		"collection": "hombre"
+		"collection": "men",
+		"image": "05-footwear-cocoa.webp",
+		"imageKeys": {
+			"cocoa": "heCkJQqgIn3yNFzrgisslWG7SHQhoXEgVurmz1xtqpYdUFiT"
+		}
 	},
 	{
 		"id": "06-upper",
 		"name": "Polo azul lavado",
 		"slot": "upper",
-		"image": "06-upper.webp",
 		"model": "teen-character",
-		"collection": "hombre"
+		"collection": "men",
+		"image": "06-upper-blue.webp",
+		"imageKeys": {
+			"blue": "heCkJQqgIn3yBmBb3sS46PqWxg3Qu5TamFGycRLiMZpzX8Ht"
+		}
 	},
 	{
 		"id": "06-lower",
-		"name": "Bermuda cargo piedra",
+		"name": "Bermuda cargo",
 		"slot": "lower",
-		"image": "06-lower.webp",
 		"model": "teen-character",
-		"collection": "hombre"
+		"collection": "men",
+		"image": "06-lower-stone.webp",
+		"imageKeys": {
+			"stone": "heCkJQqgIn3yZFRdwRjAl1SmkDtcK3P59MJXOx6Lf70iBoFI"
+		}
 	},
 	{
 		"id": "06-footwear",
-		"name": "Zapatillas blancas y naranjas",
+		"name": "Zapatillas bicolor",
 		"slot": "footwear",
-		"image": "06-footwear.webp",
 		"model": "teen-character",
-		"collection": "hombre"
+		"collection": "men",
+		"image": "06-footwear-orange.webp",
+		"imageKeys": {
+			"orange": "heCkJQqgIn3y1gQPXhA7Kaq6v2kQIdYZVUXGz4xWTFPJCjSh"
+		}
 	},
 	{
 		"id": "07-upper",
-		"name": "Saco gris con blusa",
+		"name": "Saco con blusa",
 		"slot": "upper",
-		"image": "07-upper.webp",
 		"model": "business-woman",
-		"collection": "mujer"
+		"collection": "women",
+		"image": "07-upper-gray.webp",
+		"imageKeys": {
+			"gray": "heCkJQqgIn3y1RaeaVA7Kaq6v2kQIdYZVUXGz4xWTFPJCjSh",
+			"black": "heCkJQqgIn3yewnwgiuYIzSXbPfJr5ciLD3s2A0xMByTNuE7",
+			"navy": "heCkJQqgIn3yZhv1BLjAl1SmkDtcK3P59MJXOx6Lf70iBoFI",
+			"wine": "heCkJQqgIn3yri64cNlC4y1O70mwNTln8IUHZaVLbMgWDjK5",
+			"camel": "heCkJQqgIn3yfQEAvXk1LPSuiG2lVrJnkBA0ja73HXRKNUTf"
+		}
 	},
 	{
 		"id": "07-lower",
-		"name": "Pantalón de vestir gris",
+		"name": "Pantalón de vestir",
 		"slot": "lower",
-		"image": "07-lower.webp",
 		"model": "business-woman",
-		"collection": "mujer"
+		"collection": "women",
+		"image": "07-lower-gray.webp",
+		"imageKeys": {
+			"gray": "heCkJQqgIn3yNvg4hosslWG7SHQhoXEgVurmz1xtqpYdUFiT",
+			"black": "heCkJQqgIn3yFawcswZh5C0ftXLTBDsUrKyzoVkAq48j1R6N",
+			"navy": "heCkJQqgIn3y5benFYTU4IN63PGkCneVoAufxijZm8OQhXcb",
+			"wine": "heCkJQqgIn3yhh6dqQgIn3yGfBqgQ6Rw0FSZJu2tYzOosTlV",
+			"camel": "heCkJQqgIn3y6tHarsD0EQ9LYOKVbaRxBfPFituWy8Mcp26D"
+		}
 	},
 	{
 		"id": "07-footwear",
 		"name": "Botines negros",
 		"slot": "footwear",
-		"image": "07-footwear.webp",
 		"model": "business-woman",
-		"collection": "mujer"
+		"collection": "women",
+		"image": "07-footwear-black.webp",
+		"imageKeys": {
+			"black": "heCkJQqgIn3yrVqVuGC4y1O70mwNTln8IUHZaVLbMgWDjK5C"
+		}
 	},
 	{
 		"id": "08-upper",
-		"name": "Saco azul con chaleco y corbata",
+		"name": "Saco con chaleco",
 		"slot": "upper",
-		"image": "08-upper.webp",
 		"model": "businessman",
-		"collection": "hombre"
+		"collection": "men",
+		"image": "08-upper-navy.webp",
+		"imageKeys": {
+			"navy": "heCkJQqgIn3yiPVDPCFPARs5c6oDQSHJfEbTYIC8XONizLvU",
+			"black": "heCkJQqgIn3yquOzjdQGfWlNv9oMe5F3OSi8E4aAbyUcsdP7",
+			"gray": "heCkJQqgIn3y91AFQEKB9EDhn2P8KOX63Hl1YgVLbkUwFRdZ",
+			"wine": "heCkJQqgIn3yi6tHa8FPARs5c6oDQSHJfEbTYIC8XONizLvU",
+			"camel": "heCkJQqgIn3ywnyDrBhiSsLORQ39F1V2EIDedywaqrPhUjlJ"
+		}
 	},
 	{
 		"id": "08-lower",
-		"name": "Pantalón azul de rayas",
+		"name": "Pantalón de rayas",
 		"slot": "lower",
-		"image": "08-lower.webp",
 		"model": "businessman",
-		"collection": "hombre"
+		"collection": "men",
+		"image": "08-lower-navy.webp",
+		"imageKeys": {
+			"navy": "heCkJQqgIn3yehsOb9uYIzSXbPfJr5ciLD3s2A0xMByTNuE7",
+			"black": "heCkJQqgIn3yrE5fhC4y1O70mwNTln8IUHZaVLbMgWDjK5Ch",
+			"gray": "heCkJQqgIn3yiux5xrFPARs5c6oDQSHJfEbTYIC8XONizLvU",
+			"wine": "heCkJQqgIn3yvnD907Nry4DoJPBxKXWwSpm76lh0tUTgNcqV",
+			"camel": "heCkJQqgIn3yWzSotjpwVTeSIbR6XOnzh35Ds4CB8MPGKvNt"
+		}
 	},
 	{
 		"id": "08-footwear",
-		"name": "Zapatos de cuero coñac",
+		"name": "Zapatos de cuero",
 		"slot": "footwear",
-		"image": "08-footwear.webp",
 		"model": "businessman",
-		"collection": "hombre"
+		"collection": "men",
+		"image": "08-footwear-cocoa.webp",
+		"imageKeys": {
+			"cocoa": "heCkJQqgIn3yWqJOaapwVTeSIbR6XOnzh35Ds4CB8MPGKvNt"
+		}
 	},
 	{
 		"id": "09-upper",
-		"name": "Casaca bomber oliva",
+		"name": "Casaca bomber",
 		"slot": "upper",
-		"image": "09-upper.webp",
 		"model": "man",
-		"collection": "hombre"
+		"collection": "men",
+		"image": "09-upper-olive.webp",
+		"imageKeys": {
+			"olive": "heCkJQqgIn3yguKoOdb4K6kleThF3Q1L0uiqANMsngyOd9Xz",
+			"black": "heCkJQqgIn3yyGCbeMyRs0LICehmzcO1vWNqZSwaFJ6toXjD",
+			"navy": "heCkJQqgIn3ynmlEEciseWaHt96SrpmqG3LEFNiu5ol1AT4b",
+			"wine": "heCkJQqgIn3yw4CaxSEhiSsLORQ39F1V2EIDedywaqrPhUjl",
+			"camel": "heCkJQqgIn3yB3ELt9S46PqWxg3Qu5TamFGycRLiMZpzX8Ht"
+		}
 	},
 	{
 		"id": "09-lower",
 		"name": "Jean azul oscuro",
 		"slot": "lower",
-		"image": "09-lower.webp",
 		"model": "man",
-		"collection": "hombre"
+		"collection": "men",
+		"image": "09-lower-navy.webp",
+		"imageKeys": {
+			"navy": "heCkJQqgIn3ySpG7m81I6ghPVoYFNK2juUZkctTwW14ezv87"
+		}
 	},
 	{
 		"id": "09-footwear",
-		"name": "Zapatillas de suela oliva",
+		"name": "Zapatillas suela oliva",
 		"slot": "footwear",
-		"image": "09-footwear.webp",
 		"model": "man",
-		"collection": "hombre"
+		"collection": "men",
+		"image": "09-footwear-white.webp",
+		"imageKeys": {
+			"white": "heCkJQqgIn3yaQ7PCadIMZ6vpi5Kfc3Vso4bhk0S2nmYOWJR"
+		}
 	},
 	{
 		"id": "10-upper",
 		"name": "Blazer teja",
 		"slot": "upper",
-		"image": "10-upper.webp",
 		"model": "woman",
-		"collection": "mujer"
+		"collection": "women",
+		"image": "10-upper-rust.webp",
+		"imageKeys": {
+			"rust": "heCkJQqgIn3yrO3SBvC4y1O70mwNTln8IUHZaVLbMgWDjK5C"
+		}
 	},
 	{
 		"id": "10-lower",
-		"name": "Pantalón ancho azul marino",
+		"name": "Pantalón ancho",
 		"slot": "lower",
-		"image": "10-lower.webp",
 		"model": "woman",
-		"collection": "mujer"
+		"collection": "women",
+		"image": "10-lower-navy.webp",
+		"imageKeys": {
+			"navy": "heCkJQqgIn3y4GCz4TeCaqsbTFXGYWBulrPHek7yf8MAnO2J"
+		}
 	},
 	{
 		"id": "10-footwear",
-		"name": "Zapatillas urbanas blancas",
+		"name": "Zapatillas urbanas",
 		"slot": "footwear",
-		"image": "10-footwear.webp",
 		"model": "woman",
-		"collection": "mujer"
+		"collection": "women",
+		"image": "10-footwear-white.webp",
+		"imageKeys": {
+			"white": "heCkJQqgIn3yyrSGOoRs0LICehmzcO1vWNqZSwaFJ6toXjDQ"
+		}
 	}
 ]

@@ -1,0 +1,37 @@
+{
+	"type": "diff",
+	"version": "10",
+	"dialect": "postgres",
+	"id": "a508c9f7-7e46-42a5-bae8-0c7bd78f6873",
+	"prevIds": ["cd770a68-508a-438e-baf2-6f8206535547"],
+	"footprints": [
+		{
+			"statementType": "recreate_enum",
+			"statementTarget": ["enum", "public", "collection"],
+			"writes": [
+				"s|enum|public.collection",
+				"n|enum|public.collection",
+				"e|enum|public.collection",
+				"n|type|public.collection",
+				"s|colprop|public.models.collection.type",
+				"s|colprop|public.models.collection.default"
+			],
+			"reads": [
+				"n|sch|public",
+				"n|tbl|public.models",
+				"n|sch|public",
+				"n|col|public.models.collection"
+			],
+			"sqlHash": "8cf7375bfc51e81f"
+		}
+	],
+	"deltas": [
+		{
+			"op": "alter",
+			"key": "enums\u0000[\"public\",\"collection\"]",
+			"set": {
+				"values": ["men", "women"]
+			}
+		}
+	]
+}
