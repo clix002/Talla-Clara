@@ -96,8 +96,8 @@ pnpm test:e2e                          # Pruebas E2E (Playwright)
 ## Uso de IA
 
 - **Herramientas:** Antigravity, Codex y CodeRabbit (revisión automática en PRs).
-- **Para qué la usé:** agilizar pruebas unitarias/E2E, revisar arquitectura y casos borde en PRs, y armar la documentación y capturas del manual.
-- **Un ejemplo de algo que me propuso y corregí:** en favoritos, la IA dejó una actualización manual de la caché (`setQueriesData` sobre las páginas) y en los filtros de la URL un `.catch({})` silencioso que borraba todos los filtros si uno venía mal. Lo cambié por `cancelQueries` + `invalidateQueries` con Zod (`changeFavoriteSchema`) y quité el `.catch({})` para no ocultar errores.
+- **Para qué la usé:** yo definí la idea, la estructura del monorepo (`apps/web`, `apps/api`, `packages/shared`) y cómo separar las responsabilidades. Gran parte del código lo escribió la IA siguiendo esas indicaciones, y yo hice _code review_ paso a paso revisando tipado, capas y casos borde para pedir refactors. También la usé para agilizar pruebas unitarias/E2E y armar el manual en PDF.
+- **Un ejemplo de algo que me propuso y corregí:** en favoritos dejó una actualización manual de la caché (`setQueriesData` sobre las páginas) y validación con `isPlainObject`; en los filtros de la URL puso un `.catch({})` silencioso que borraba todos los filtros si uno venía mal; y en la API `db/pagination/registry.ts` importaba módulos de negocio desde `db/`. Al revisarlo, pedí cambiarlo por `cancelQueries` + `invalidateQueries` con Zod (`changeFavoriteSchema`), quitar el `.catch({})` y mover cada paginador a su módulo.
 
 ## Seguimiento del MVP
 
