@@ -27,22 +27,18 @@ Comprar ropa en línea obliga a imaginar cómo se verá la prenda puesta y qué 
 
 ## Cómo levantarlo
 
-Requisitos: **Node.js 22**, **pnpm** y **Podman** (`pnpm dev` usa `podman compose`).
+Requisitos: **Node.js 22**, **pnpm** y **Podman**.
 
 ```sh
 [ -f .env ] || cp .env.example .env
-pnpm install && pnpm dev
+pnpm install
+pnpm dev      # Levanta PostgreSQL, migraciones, API y web
+pnpm db:seed  # En otra terminal: carga productos y usuario admin
 ```
 
-Eso levanta PostgreSQL, aplica las migraciones y arranca la API y la web.
-
-Para cargar el catálogo de prueba y la cuenta admin de desarrollo (es idempotente, puedes repetirlo):
-
-```sh
-pnpm db:seed
-```
-
-> **Admin de desarrollo** (definido en `.env.example`): `admin@tallaclara.local` / `AdminLocal123!`. Define tus propias credenciales antes del primer `pnpm db:seed` en producción (repetir el seed no rota la contraseña de una cuenta ya creada).
+- **Web:** `http://localhost:3001`
+- **API / Docs:** `http://localhost:3000/api/docs`
+- **Admin local:** `admin@tallaclara.local` / `AdminLocal123!` _(cambiar en `.env` antes del primer seed en producción; repetir el seed no rota claves existentes)_
 
 ## Qué incluye este MVP
 
@@ -53,6 +49,7 @@ pnpm db:seed
 | Vista **En modelo (3D)** y probador `/fitting-room`              | Paginación por cursor para catálogos muy grandes      |
 | Login/registro (Better Auth), favoritos por cuenta y `/admin`    | Debounce en el buscador                               |
 | Contrato OpenAPI en `/api/openapi.json` y `/api/docs`            | Guardar color/talla/vista en la URL del detalle       |
+|                                                                  | Gestión de productos, variantes y stock en `/admin`   |
 
 ## Decisiones clave
 
